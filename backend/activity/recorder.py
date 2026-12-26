@@ -10,6 +10,7 @@ from backend.activity.store import ActivityStore
 from backend.approvals.models import Approval, ApprovalStatus
 from backend.guard.decision import Outcome
 from backend.guard.pipeline import CLAIM_TOOL, Verdict
+from backend.observability import langfuse
 from backend.rag import RagAction, RagAnswer
 
 KNOWLEDGE_TOOL = "search_knowledge"
@@ -55,6 +56,7 @@ class ActivityRecorder:
                 for c in (verdict.run.checks if verdict.run else ())
             ),
             guard_ms=round(verdict.total_ms, 1),
+            trace_id=langfuse.current_trace_id(),
         )
         self._store.put(row)
         return row
@@ -78,6 +80,14 @@ class ActivityRecorder:
             resolved_at=approval.resolved_at,
             note=approval.note,
         )
+        if row.trace_id and approval.status is not ApprovalStatus.PENDING:
+            value = "declined" if status is ActivityStatus.DECLINED else approval.status.value
+            by = (
+                f"{approval.resolved_by}: {approval.note}"
+                if approval.resolved_by
+                else approval.note
+            )
+            langfuse.score("human_approval", value, trace_id=row.trace_id, comment=by)
 
     def on_executed(self, tool_use_id: str | None, error: str | None) -> None:
         """The tool really ran. ``error`` is its message if it failed."""

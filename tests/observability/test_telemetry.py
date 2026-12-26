@@ -123,7 +123,7 @@ class TestMetrics:
         await _shield(tel, error=DeciderTimeout("slow")).evaluate(
             ToolCall(name="cancel_order", arguments={"order_id": "A1"}), CHAT
         )
-        points = _counter(reader, "backend.decider.errors")
+        points = _counter(reader, "agentshield.decider.errors")
         assert sum(p.value for p in points) == 1
 
 

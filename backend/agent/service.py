@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import logging
 import threading
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from backend.activity import ActivityStatus, ActivityStore, MemoryActivityStore
@@ -18,13 +20,17 @@ from backend.approvals.models import Approval
 from backend.audit.store import AuditSink, MemoryAuditLog
 from backend.database import Database
 from backend.decider.checker import DeciderChecker
-from backend.guard.pipeline import Verdict
+from backend.guard.decision import CheckKind, Outcome
+from backend.guard.pipeline import CLAIM_TOOL, Verdict
 from backend.guard.policy.session import SessionState
-from backend.rag import VectorIndex
+from backend.observability import langfuse
+from backend.rag import RagAnswer, VectorIndex
 from backend.shop.catalogue import SUPERVISOR_NAME
 from backend.shop.memory_store import MemoryShopStore, ShopStore
 
 log = logging.getLogger(__name__)
+
+_STRICTNESS = [Outcome.ALLOW, Outcome.CLARIFY, Outcome.REQUIRE_APPROVAL, Outcome.BLOCK]
 
 
 class ChatService:
@@ -55,12 +61,13 @@ class ChatService:
         self._recorder = ActivityRecorder(self.activity, lambda: self.conversation_id)
         self.approvals.on_change = self._recorder.on_approval
         self.busy = False
+        self._trace = langfuse.Turn()
         self._begin("The app was restarted")
 
     # -- actions ---------------------------------------------------------------------------------
 
     def chat(self, text: str) -> None:
-        with self._turn():
+        with self._turn("chat turn", text):
             for tell_agent in self.approvals.take_expired():
                 self._ask(tell_agent)
             self._say("user", text)
@@ -75,7 +82,7 @@ class ChatService:
 
     def resolve(self, approval_id: str, action: str, *, by: str, note: str = "") -> Approval:
         """Approve or decline, then let Maya carry on."""
-        with self._turn():
+        with self._turn("approval", {"answer": action, "by": by, "note": note}, id=approval_id):
             answer = self.approvals.approve if action == "approve" else self.approvals.deny
             self.approvals.get(approval_id)
             self._ask(lambda: answer(approval_id, by=by, note=note)[1])
@@ -83,13 +90,13 @@ class ChatService:
 
     def check_claim(self, claim: str) -> None:
         """Demo: check a sentence as if Maya had said it."""
-        with self._turn():
+        with self._turn("reply check", claim):
             self._say("assistant", claim)
             self._check_claim(claim, messages_from_strands(self.app.agent.messages))
 
     def reset(self) -> None:
         """New conversation and fresh shop data. Approvals and activity are kept."""
-        with self._turn():
+        with self._turn():  # not traced
             if self._persist is not None:
                 self._persist.shop.reseed()
             self._begin("The conversation was reset")
@@ -127,12 +134,23 @@ class ChatService:
             on_verdict=self._on_verdict,
             on_executed=self._recorder.on_executed,
             index=self.index,
-            on_rag=self._recorder.on_search,
+            on_rag=self._on_search,
             approvals=self.approvals,
         )
 
-    def _turn(self) -> _Turn:
-        return _Turn(self)
+    @contextmanager
+    def _turn(self, name: str = "", input: Any = None, **metadata: str) -> Iterator[None]:
+        """One turn at a time, as one trace. ``busy`` lets the UI show that Maya is working."""
+        with self._lock:
+            self.busy = True
+            try:
+                if not name:
+                    yield
+                    return
+                with langfuse.turn(name, self.conversation_id, input, metadata) as self._trace:
+                    yield
+            finally:
+                self.busy = False
 
     def _say(self, role: str, text: str) -> None:
         self._messages.append({"role": role, "text": text})
@@ -160,6 +178,7 @@ class ChatService:
         if not reply:
             return
         self._say("assistant", reply)
+        self._trace.output = reply
         if reply.endswith("?"):
             return
         messages = messages_from_strands(self.app.agent.messages)
@@ -180,25 +199,32 @@ class ChatService:
 
     def _on_verdict(self, verdict: Verdict) -> None:
         row = self._recorder.on_verdict(verdict)
+        self._score(verdict)
         if row.status is not ActivityStatus.SUPPORTED:
             self._messages.append({"role": "action", "activity_id": row.id})
         if self._outer_on_verdict is not None:
             self._outer_on_verdict(verdict)
 
+    def _on_search(self, answer: RagAnswer) -> None:
+        self._recorder.on_search(answer)
+        if answer.p_relevance is not None and answer.p_sufficient is not None:
+            self._trace.lowest("retrieval_relevance", answer.p_relevance)
+            self._trace.lowest("retrieval_sufficiency", answer.p_sufficient)
 
-class _Turn:
-    """One turn at a time; ``busy`` lets the UI show that Maya is working."""
-
-    def __init__(self, service: ChatService) -> None:
-        self._service = service
-
-    def __enter__(self) -> None:
-        self._service._lock.acquire()
-        self._service.busy = True
-
-    def __exit__(self, *_: object) -> None:
-        self._service.busy = False
-        self._service._lock.release()
+    def _score(self, verdict: Verdict) -> None:
+        """Scores of the whole turn: the strictest decision and the weakest evidence."""
+        checks = verdict.run.checks if verdict.run else ()
+        if verdict.call.name == CLAIM_TOOL:
+            for check in checks:
+                self._trace.lowest("reply_supported", check.p_ok)
+            return
+        scores = self._trace.scores
+        before = Outcome(str(scores.get("guard_outcome", Outcome.ALLOW.value)))
+        strictest = max(before, verdict.decision.outcome, key=_STRICTNESS.index)
+        scores["guard_outcome"] = strictest.value
+        for check in checks:
+            if check.kind in (CheckKind.ARGUMENT_GROUNDING, CheckKind.CONSENT):
+                self._trace.lowest(check.kind.value, check.p_ok)
 
 
 def _run(coro: Any) -> Verdict:
@@ -211,7 +237,8 @@ def _run(coro: Any) -> Verdict:
         except Exception as exc:
             box["error"] = exc
 
-    thread = threading.Thread(target=worker, daemon=True)
+    context = contextvars.copy_context()  # keeps the check inside the current trace
+    thread = threading.Thread(target=context.run, args=(worker,), daemon=True)
     thread.start()
     thread.join()
     if "error" in box:

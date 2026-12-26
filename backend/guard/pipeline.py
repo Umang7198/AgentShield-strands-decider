@@ -36,7 +36,7 @@ from backend.guard.matrix import Thresholds, decide, fallback_decision
 from backend.guard.policy.engine import PolicyEngine
 from backend.guard.policy.models import PolicyResult
 from backend.guard.policy.session import SessionState
-from backend.observability import SPAN_DECIDER, SPAN_EVALUATE, SPAN_POLICY, Telemetry
+from backend.observability import SPAN_DECIDER, SPAN_EVALUATE, SPAN_POLICY, Telemetry, langfuse
 
 CLAIM_TOOL = "agent_claim"
 """Synthetic tool name used when the gate judges an assistant claim, not a tool call."""
@@ -93,10 +93,16 @@ class Shield:
         ctx = session.context(call.arguments) if session else None
 
         with self._telemetry.tracer.start_as_current_span(SPAN_EVALUATE) as span:
-            with self._telemetry.tracer.start_as_current_span(SPAN_POLICY):
+            with self._telemetry.tracer.start_as_current_span(SPAN_POLICY) as policy_span:
                 policy_started = time.perf_counter()
                 policy = self._engine.evaluate(call, ctx)
                 policy_ms = (time.perf_counter() - policy_started) * 1000
+                langfuse.describe(
+                    policy_span,
+                    name="policy",
+                    kind="span",
+                    output=[m.rule_id for m in policy.matches] or "no rule matched",
+                )
 
             policy_decision = policy.decision
             if policy_decision is not None:
@@ -104,13 +110,14 @@ class Shield:
                 return self._emit(verdict, policy, policy_ms, session_id, span)
 
             try:
-                with self._telemetry.tracer.start_as_current_span(SPAN_DECIDER):
+                with self._telemetry.tracer.start_as_current_span(SPAN_DECIDER) as decider_span:
                     run = await self._checker.check_call(
                         call,
                         messages,
                         include_premature=self._include_premature,
                         include_consent=policy.ask_consent,
                     )
+                    _describe_decider(decider_span, run)
             except DeciderError as exc:
                 decision = fallback_decision(policy.risk, f"{type(exc).__name__}: {exc}")
                 verdict = self._verdict(
@@ -138,8 +145,9 @@ class Shield:
         policy = PolicyResult(tool=CLAIM_TOOL, risk=RiskTier.LOW, known_tool=True)
         with self._telemetry.tracer.start_as_current_span(SPAN_EVALUATE) as span:
             try:
-                with self._telemetry.tracer.start_as_current_span(SPAN_DECIDER):
+                with self._telemetry.tracer.start_as_current_span(SPAN_DECIDER) as decider_span:
                     run = await self._checker.check_claim(claim, messages)
+                    _describe_decider(decider_span, run)
             except DeciderError as exc:
                 decision = fallback_decision(RiskTier.LOW, f"{type(exc).__name__}: {exc}")
                 verdict = self._verdict(
@@ -175,6 +183,20 @@ class Shield:
         for sink in self._sinks:
             sink.record(record)
         self._telemetry.record(record, span)
+        is_claim = verdict.call.name == CLAIM_TOOL
+        langfuse.describe(
+            span,
+            name="guard: reply check" if is_claim else f"guard: {verdict.call.name}",
+            kind="guardrail",
+            input=verdict.call.arguments,
+            output={
+                "outcome": record.outcome.value,
+                "decided_by": record.source.value,
+                "risk": record.risk.value,
+                "rule": record.rule_id,
+                "reason": record.reason,
+            },
+        )
         return verdict.model_copy(update={"audit_id": record.id})
 
     @staticmethod
@@ -195,3 +217,13 @@ class Shield:
             decider_error=error,
             total_ms=(time.perf_counter() - started) * 1000,
         )
+
+
+def _describe_decider(span: Span, run: CheckRun) -> None:
+    langfuse.describe(
+        span,
+        name="decider",
+        kind="evaluator",
+        input=run.state.text,
+        output={c.label: round(c.p_ok, 3) for c in run.checks},
+    )

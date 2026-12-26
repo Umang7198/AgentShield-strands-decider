@@ -74,7 +74,7 @@ backend/
   approvals/       requests waiting for a person
   activity/        what happened to each action (shown in the UI)
   audit/           permanent log of every guard decision
-  observability/   OpenTelemetry spans; not exported yet, Langfuse will connect here
+  observability/   tracing, sent to Langfuse if its keys are set
 frontend/          React + Vite UI
 config/            policy.yaml (rules), thresholds.yaml (Decider scores needed)
 data/knowledge/    policy documents, one Markdown file per topic
@@ -86,6 +86,22 @@ tests/             same layout as backend/
 
 **To change what Maya knows,** edit `data/knowledge/*.md`, run `make ingest`, and restart.
 **To change what is allowed,** edit `config/policy.yaml` and restart.
+
+## Tracing with Langfuse (optional)
+
+Create a project at [Langfuse Cloud](https://langfuse.com/cloud), put its keys in `.env`, and restart:
+
+```
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+```
+
+Use the address of the region you signed up in. Each conversation is a session and each message a trace: LLM calls, tools, guard decisions, retrieved passages and Decider scores. In the app, an action's details link to its trace.
+
+Scores you can filter by: `guard_outcome`, `argument_grounding`, `consent`, `retrieval_relevance`, `retrieval_sufficiency`, `reply_supported` and `human_approval`. If a trace has several checks, it shows the strictest decision and the lowest score.
+
+**What is sent:** the full text of chats, tool calls and passages. Email addresses are masked; names, street addresses and anything else are not, so don't use real customer data.
 
 ## Docker
 

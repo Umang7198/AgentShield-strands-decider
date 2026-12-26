@@ -47,6 +47,9 @@ export function ActivityDetail({ row }: { row: Activity }) {
           <Scores scores={row.scores} />
         </>
       )}
+      {row.trace_id && (
+        <p><a href={`/api/traces/${row.trace_id}`} target="_blank" rel="noreferrer">Open trace in Langfuse</a></p>
+      )}
     </div>
   );
 }

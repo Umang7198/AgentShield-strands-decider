@@ -24,13 +24,9 @@ ENV PATH=/app/.venv/bin:$PATH \
     FAKE_DECIDER=1
 RUN useradd --create-home --uid 1000 app && mkdir .data && chown app .data
 COPY --from=packages /app/.venv ./.venv
-COPY backend/__init__.py backend/config.py ./backend/
-COPY backend/rag ./backend/rag
-COPY backend/decider ./backend/decider
-COPY backend/guard ./backend/guard
 USER app
 # Download the embedding model once, so the container starts without the internet.
-RUN python -c "from backend.rag.embeddings import MiniLmEmbedder; MiniLmEmbedder().embed(['ready'])"
+RUN python -c "from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2; ONNXMiniLM_L6_V2()(['ready'])"
 COPY config ./config
 COPY data ./data
 COPY backend ./backend

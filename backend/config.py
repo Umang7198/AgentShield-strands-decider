@@ -44,7 +44,10 @@ class Settings:
     port: int  # 0 = first free port from 8080
     database_url: str
     approval_token: str
-    otel_endpoint: str
+    # Tracing (off without keys)
+    langfuse_public_key: str
+    langfuse_secret_key: str
+    langfuse_base_url: str
 
     def missing_llm_keys(self) -> list[str]:
         wanted = {
@@ -72,7 +75,9 @@ def settings() -> Settings:
         port=int(_text("APP_PORT", "0")),
         database_url=_text("DATABASE_URL", f"sqlite:///{STATE_DIR / 'agentshield.db'}"),
         approval_token=_text("APPROVAL_TOKEN"),
-        otel_endpoint=_text("OTEL_EXPORTER_OTLP_ENDPOINT"),
+        langfuse_public_key=_text("LANGFUSE_PUBLIC_KEY"),
+        langfuse_secret_key=_text("LANGFUSE_SECRET_KEY"),
+        langfuse_base_url=_text("LANGFUSE_BASE_URL", "https://cloud.langfuse.com").rstrip("/"),
     )
 
 
