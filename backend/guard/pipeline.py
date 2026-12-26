@@ -106,7 +106,10 @@ class Shield:
             try:
                 with self._telemetry.tracer.start_as_current_span(SPAN_DECIDER):
                     run = await self._checker.check_call(
-                        call, messages, include_premature=self._include_premature
+                        call,
+                        messages,
+                        include_premature=self._include_premature,
+                        include_consent=policy.ask_consent,
                     )
             except DeciderError as exc:
                 decision = fallback_decision(policy.risk, f"{type(exc).__name__}: {exc}")

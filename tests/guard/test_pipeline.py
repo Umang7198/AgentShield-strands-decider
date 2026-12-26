@@ -92,7 +92,7 @@ class TestDeciderEvidence:
         assert v.decision.outcome is Outcome.ALLOW
         assert v.decision.source is DecisionSource.DECIDER
         assert v.run is not None
-        assert {c.kind for c in v.run.checks} == {CheckKind.ARGUMENT_GROUNDING, CheckKind.CONSENT}
+        assert {c.kind for c in v.run.checks} == {CheckKind.ARGUMENT_GROUNDING}  # see ask_consent
         assert len(fake.calls) == 1
 
     async def test_invented_argument_needs_clarification(self) -> None:

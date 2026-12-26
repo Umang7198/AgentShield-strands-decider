@@ -76,6 +76,8 @@ class TestApprovals:
         done = service.resolve(card.id, "deny", by="Priya", note="no photo")
         assert (done.status, done.result) == (ApprovalStatus.DENIED, ApprovalResult.NOT_RUN)
         assert ("issue_refund", "declined") in statuses(service)
+        told = str(service.app.agent.messages)
+        assert "no photo" in told and "Do not offer to request it again" in told
         assert service.shop.refunds == []
 
     def test_messages_wait_for_the_supervisor(self) -> None:

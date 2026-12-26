@@ -87,6 +87,7 @@ def build_call_questions(
     max_argument_checks: int = DEFAULT_MAX_ARGUMENT_CHECKS,
     skip_args: Collection[str] = (),
     include_premature: bool = False,
+    include_consent: bool = True,
     max_value_chars: int = 200,
 ) -> QuestionPlan:
     """Questions for a proposed call: grounding per argument and consent, plus, if asked for,
@@ -113,7 +114,10 @@ def build_call_questions(
         )
         for name in checked
     ]
-    planned.append(PlannedQuestion(CONSENT_ID, CheckKind.CONSENT, None, _consent_question(call)))
+    if include_consent or not planned:  # a call is never judged on no evidence at all
+        planned.append(
+            PlannedQuestion(CONSENT_ID, CheckKind.CONSENT, None, _consent_question(call))
+        )
     if include_premature:
         planned.append(
             PlannedQuestion(

@@ -62,6 +62,7 @@ class DeciderChecker:
         *,
         skip_args: Collection[str] = (),
         include_premature: bool = False,
+        include_consent: bool = True,
     ) -> CheckRun:
         state = build_state(messages, call, self._budget)
         plan = build_call_questions(
@@ -69,6 +70,7 @@ class DeciderChecker:
             max_argument_checks=self._max_argument_checks,
             skip_args=skip_args,
             include_premature=include_premature,
+            include_consent=include_consent,
         )
         return await self._run(state, plan)
 

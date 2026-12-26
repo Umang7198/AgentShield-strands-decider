@@ -20,7 +20,6 @@ htmlcov/
 *.db
 *.sqlite3
 audit/*.jsonl
-eval/results/
 
 # Editors / OS
 .DS_Store

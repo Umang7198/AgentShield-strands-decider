@@ -81,6 +81,7 @@ class PolicyEngine:
             tool=call.name,
             risk=spec.risk if spec else RiskTier.HIGH,
             known_tool=spec is not None,
+            ask_consent=spec.ask_consent if spec else True,
             matches=tuple(matches),
         )
 

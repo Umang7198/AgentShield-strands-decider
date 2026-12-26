@@ -7,9 +7,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from strands import Agent
+from strands.hooks.events import AfterModelCallEvent
 
 from backend.agent.guard_hook import AgentShieldHandler, ExecutedListener, LiveFacts
 from backend.agent.prompt import SYSTEM_PROMPT
+from backend.agent.reasoning import drop_reasoning
 from backend.agent.tools import bind_tools
 from backend.approvals.desk import ApprovalDesk
 from backend.audit.store import AuditSink
@@ -115,6 +117,7 @@ def build_agent(
         system_prompt=SYSTEM_PROMPT.format(today=f"{DEMO_TODAY:%d %B %Y}"),
         callback_handler=None,
     )
+    agent.add_hook(drop_reasoning, AfterModelCallEvent)
     if approvals is not None:
         approvals.register_agent(session.session_id, agent)
     return SupportAgent(

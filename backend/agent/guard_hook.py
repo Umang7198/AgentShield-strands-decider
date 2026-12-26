@@ -126,8 +126,7 @@ class AgentShieldHandler(InterventionHandler):
                 self._approved[rec.tool_use_id] = rec.id
             return Proceed(reason=f"Approved by {rec.resolved_by}")
         desk.finish(rec.id, ApprovalResult.NOT_RUN)
-        who = rec.resolved_by or "human"
-        return Deny(reason=f"Denied by {who}")
+        return Deny(reason=declined_message(rec))
 
     def after_tool_call(self, event: AfterToolCallEvent, **kwargs: Any) -> Proceed:
         # Quotas ("max 3 refunds") count only calls that really ran, not blocked ones.
@@ -149,6 +148,20 @@ class AgentShieldHandler(InterventionHandler):
             if payload is not None:
                 self._facts.apply(name, payload, self.session)
         return Proceed()
+
+
+def declined_message(rec: Approval) -> str:
+    """What the agent is told, so it reports the decision instead of offering to ask again."""
+    if rec.status is ApprovalStatus.EXPIRED:
+        return (
+            "The approval request expired before anyone answered, so this did not run. "
+            "Tell the user, and ask whether they want you to send a new request."
+        )
+    note = f" Their note: {rec.note!r}." if rec.note else ""
+    return (
+        f"Denied by {rec.resolved_by or 'a supervisor'}.{note} This did not run and the decision "
+        "is final. Tell the user it was reviewed and declined. Do not offer to request it again."
+    )
 
 
 def to_action(decision: Decision, call: ToolCall) -> Proceed | Deny | Guide | Confirm:

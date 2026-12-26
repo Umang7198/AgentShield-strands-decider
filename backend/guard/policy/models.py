@@ -43,6 +43,14 @@ class ToolSpec(_Strict):
     risk: RiskTier
     tags: tuple[str, ...] = ()
     description: str = ""
+    ask_consent: bool = True
+    """Ask the Decider "did the user ask for this?". Can be off only for low-risk tools."""
+
+    @model_validator(mode="after")
+    def _consent_only_optional_for_low_risk(self) -> ToolSpec:
+        if not self.ask_consent and self.risk is not RiskTier.LOW:
+            raise ValueError("ask_consent can only be false for low-risk tools")
+        return self
 
 
 class ArgCondition(_Strict):
@@ -232,6 +240,7 @@ class PolicyResult(BaseModel):
     tool: str
     risk: RiskTier
     known_tool: bool
+    ask_consent: bool = True
     matches: tuple[RuleMatch, ...] = ()
 
     @property

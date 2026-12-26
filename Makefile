@@ -1,19 +1,27 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup ingest run test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
+.PHONY: help setup ingest build run dev test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
 
 help:            ## Show these commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
 setup:           ## Install everything (run once)
 	poetry install --with decider
+	npm --prefix frontend ci
 	@test -f .env || (cp .env.example .env && echo "Created .env - add your LLM keys to it")
 	@$(MAKE) ingest
 
 ingest:          ## Load data/knowledge into the vector DB
 	poetry run python -m backend.rag.ingest
 
-run:             ## Start the app at http://127.0.0.1:8080
+build:           ## Build the web UI
+	npm --prefix frontend run build
+
+run: ingest build ## Start the whole app (prints its address)
 	poetry run python -m backend.main
+
+dev: ingest      ## Same, with live reload of the UI at http://127.0.0.1:5173
+	BACKEND_URL=http://127.0.0.1:8090 npm --prefix frontend run dev & UI=$$!; trap "kill $$UI" EXIT INT TERM; \
+	poetry run python -m backend.main --no-browser --port 8090
 
 test:            ## Lint, type check and tests, in parallel
 	@$(MAKE) -j3 lint types unit

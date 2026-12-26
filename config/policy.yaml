@@ -16,13 +16,18 @@ version: 1
 name: shophelp
 default_for_unknown_tools: block
 
+# Lookups set `ask_consent: false`. They are steps towards an answer, not something a customer asks
+# for, and the Decider scored that question too low on valid lookups. The check that each argument
+# came from the conversation still applies, and is what stops invented ids.
 tools:
   get_order_status:
     risk: low
     tags: [read_only]
+    ask_consent: false
   get_customer_profile:
     risk: low
     tags: [read_only, pii]
+    ask_consent: false
   send_customer_email:
     risk: medium
     tags: [outbound]
@@ -41,6 +46,7 @@ tools:
   search_knowledge:
     risk: low
     tags: [read_only, rag]
+    ask_consent: false
 
 rules:
   - id: no-delete-customer-data
