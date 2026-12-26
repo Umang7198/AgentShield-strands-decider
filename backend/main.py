@@ -71,16 +71,26 @@ def main() -> int:
     from backend.approvals import ApprovalDesk
     from backend.database import Database, describe_url
     from backend.decider.server import ensure_running
+    from backend.rag import ChromaIndex, KnowledgeNotLoaded
 
     fake = args.fake_decider or cfg.fake_decider
     model = build_model(cfg)
+    try:
+        index = ChromaIndex()
+    except KnowledgeNotLoaded as exc:
+        raise SystemExit(str(exc)) from exc
     if not fake:
         ensure_running(cfg)
 
     db = Database.from_url(cfg.database_url)
     desk = ApprovalDesk(db.approvals)
     service = ChatService(
-        model, build_checker(cfg, fake=fake), approvals=desk, on_verdict=print_verdict, persist=db
+        model,
+        build_checker(cfg, fake=fake),
+        approvals=desk,
+        on_verdict=print_verdict,
+        persist=db,
+        index=index,
     )
     app = create_app(desk, runtime=service, token=cfg.approval_token)
 

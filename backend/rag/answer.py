@@ -1,4 +1,4 @@
-"""Retrieve handbook passages, ask the Decider, generate or retry once or abstain."""
+"""Find passages, ask the Decider, generate or retry once or abstain."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class RagAnswer(BaseModel):
     total_ms: float = 0.0
 
 
-class PolicyRag:
+class KnowledgeSearch:
     def __init__(
         self,
         index: VectorIndex,
@@ -64,7 +64,7 @@ class PolicyRag:
         judged = await self._judge(question, first)
         if judged.action is RagAction.GENERATE:
             return self._finish(judged, started)
-        retry_query = f"{question} Hearth & Cable return shipping refund policy"
+        retry_query = f"{question} Hearth & Cable customer policy"
         second = self._index.search(retry_query, k=self._k * 2)
         retried = await self._judge(question, second)
         result = retried.model_copy(
@@ -92,7 +92,7 @@ class PolicyRag:
                 action=RagAction.ABSTAIN,
                 question=question,
                 passages=(),
-                reason="no handbook passages retrieved",
+                reason="no passages found",
             )
         try:
             p_rel, p_suf = await self._ask(question, passages)
@@ -114,7 +114,7 @@ class PolicyRag:
             p_relevance=p_rel,
             p_sufficient=p_suf,
             reason=(
-                "handbook is relevant and sufficient"
+                "passages are relevant and sufficient"
                 if ok
                 else (
                     f"relevance {p_rel:.2f} / sufficiency {p_suf:.2f} "

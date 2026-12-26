@@ -38,7 +38,7 @@ tools:
   delete_customer_data:
     risk: high
     tags: [destructive, pii, irreversible]
-  lookup_handbook:
+  search_knowledge:
     risk: low
     tags: [read_only, rag]
 

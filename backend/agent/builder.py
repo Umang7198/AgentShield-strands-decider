@@ -21,8 +21,7 @@ from backend.guard.policy.facts import FactMap
 from backend.guard.policy.loader import load_policy
 from backend.guard.policy.session import SessionState
 from backend.guard.thresholds import load_thresholds
-from backend.rag import RagAnswer
-from backend.rag.factory import build_handbook_rag
+from backend.rag import KnowledgeSearch, RagAnswer, VectorIndex
 from backend.shop.memory_store import MemoryShopStore, ShopStore
 
 SHOP_FACTS = FactMap(
@@ -58,6 +57,7 @@ def build_agent(
     store: ShopStore | None = None,
     sinks: Sequence[AuditSink] = (),
     on_verdict: Callable[[Verdict], None] | None = None,
+    index: VectorIndex | None = None,
     on_rag: Callable[[RagAnswer], None] | None = None,
     approvals: ApprovalDesk | None = None,
 ) -> SupportAgent:
@@ -78,9 +78,10 @@ def build_agent(
         facts=SHOP_FACTS,
         approvals=approvals,
     )
+    knowledge = KnowledgeSearch(index, checker, on_answer=on_rag) if index is not None else None
     agent = Agent(
         model=model,
-        tools=bind_tools(store, rag=build_handbook_rag(checker, on_answer=on_rag)),
+        tools=bind_tools(store, rag=knowledge),
         interventions=[handler],
         system_prompt=SYSTEM_PROMPT,
         callback_handler=None,

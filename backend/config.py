@@ -23,6 +23,7 @@ FRONTEND_DIR = ROOT / "frontend"
 
 # Generated
 STATE_DIR = ROOT / ".data"
+CHROMA_DIR = STATE_DIR / "chroma"
 
 DEFAULT_DECIDER_MODEL = "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610"
 

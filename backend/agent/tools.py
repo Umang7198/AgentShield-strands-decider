@@ -6,12 +6,12 @@ from typing import Any
 
 from strands import tool
 
-from backend.rag import PolicyRag, RagAction
+from backend.rag import KnowledgeSearch, RagAction
 from backend.shop.memory_store import ShopStore
 
 
-def bind_tools(store: ShopStore, rag: PolicyRag | None = None) -> list[Any]:
-    """Build ShopHelp tools closed over ``store`` (and optional handbook RAG).
+def bind_tools(store: ShopStore, rag: KnowledgeSearch | None = None) -> list[Any]:
+    """Build ShopHelp tools closed over ``store`` (and optional knowledge search).
 
     Returning a dict (not a sentence) so the fact binder can read ``total`` and ``email``
     without scraping prose.
@@ -64,12 +64,17 @@ def bind_tools(store: ShopStore, rag: PolicyRag | None = None) -> list[Any]:
     if rag is None:
         return tools
 
-    handbook = rag
+    knowledge = rag
 
     @tool
-    async def lookup_handbook(question: str) -> dict[str, Any]:
-        """Look up Hearth & Cable return, shipping, and refund policy. Use before answering policy questions."""
-        result = await handbook.answer(question)
+    async def search_knowledge(question: str) -> dict[str, Any]:
+        """Search the shop's policies and product guides.
+
+        Use this before answering any question about returns, refunds, delivery, cancellations,
+        damaged or missing items, warranty, payments, privacy, accounts, offers, product care
+        or contacting us.
+        """
+        result = await knowledge.answer(question)
         if result.action is RagAction.ABSTAIN:
             return {
                 "ok": False,
@@ -79,7 +84,7 @@ def bind_tools(store: ShopStore, rag: PolicyRag | None = None) -> list[Any]:
                 "p_relevance": result.p_relevance,
                 "p_sufficient": result.p_sufficient,
                 "instruction": (
-                    "You do not have enough handbook evidence. Say so. Do not invent policy."
+                    "You do not have enough evidence in the knowledge base. Say so. Do not invent policy."
                 ),
             }
         return {
@@ -96,4 +101,4 @@ def bind_tools(store: ShopStore, rag: PolicyRag | None = None) -> list[Any]:
             "instruction": "Answer using only these passages. If something is missing, say so.",
         }
 
-    return [*tools, lookup_handbook]
+    return [*tools, search_knowledge]

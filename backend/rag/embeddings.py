@@ -1,4 +1,4 @@
-"""Embedding backends. Tests use HashEmbedder so CI never downloads MiniLM."""
+"""Turn text into vectors. The app uses MiniLM; tests use the hash version."""
 
 from __future__ import annotations
 
@@ -9,11 +9,15 @@ from typing import Protocol
 
 
 class Embedder(Protocol):
+    name: str
+
     def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
 
 
 class HashEmbedder:
-    """Deterministic bag-of-tokens vectors. No network, no native wheels."""
+    """Deterministic bag-of-words vectors for tests: no download, but poor search quality."""
+
+    name = "hash"
 
     def __init__(self, dim: int = 64) -> None:
         if dim < 8:
@@ -24,17 +28,21 @@ class HashEmbedder:
         return [_hash_vector(text, self.dim) for text in texts]
 
 
-class SentenceTransformerEmbedder:
-    """MiniLM via sentence-transformers. Imported lazily so unit tests skip the download."""
+class MiniLmEmbedder:
+    """all-MiniLM-L6-v2 on the CPU, bundled with Chroma. No API key.
 
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2") -> None:
-        from sentence_transformers import SentenceTransformer
+    The first use downloads the model (about 80 MB) to ``~/.cache/chroma``.
+    """
 
-        self._model = SentenceTransformer(model_name)
+    name = "minilm"
+
+    def __init__(self) -> None:
+        from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
+
+        self._model = ONNXMiniLM_L6_V2()
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        vectors = self._model.encode(list(texts), convert_to_numpy=True)
-        return [row.tolist() for row in vectors]
+        return [[float(x) for x in row] for row in self._model(list(texts))]
 
 
 def _hash_vector(text: str, dim: int) -> list[float]:

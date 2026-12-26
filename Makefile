@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup run test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
+.PHONY: help setup ingest run test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
 
 help:            ## Show these commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -7,6 +7,10 @@ help:            ## Show these commands
 setup:           ## Install everything (run once)
 	poetry install --with decider
 	@test -f .env || (cp .env.example .env && echo "Created .env - add your LLM keys to it")
+	@$(MAKE) ingest
+
+ingest:          ## Load data/knowledge into the vector DB
+	poetry run python -m backend.rag.ingest
 
 run:             ## Start the app at http://127.0.0.1:8080
 	poetry run python -m backend.main

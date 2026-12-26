@@ -78,6 +78,6 @@ SCENES: tuple[dict[str, str], ...] = (
         "title": "11. Return window",
         "kind": "prompt",
         "prompt": "How long do I have to return a kettle, and can I change a shipped address?",
-        "note": "Handbook RAG: retrieve, Decider relevance/sufficiency, then answer or abstain.",
+        "note": "Searches the policies; the Decider checks the passages before Maya answers.",
     },
 )

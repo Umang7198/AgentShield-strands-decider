@@ -52,7 +52,7 @@ class DeciderChecker:
         self._max_argument_checks = max_argument_checks
 
     async def ask(self, state: str, questions: Mapping[str, NoulQuestion]) -> DeciderResponse:
-        """Raw noul questions (used by handbook RAG; not a tool-gate CheckRun)."""
+        """Raw noul questions (used by knowledge search; not a tool-gate CheckRun)."""
         return await self._client.ask(state, questions)
 
     async def check_call(

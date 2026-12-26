@@ -2,6 +2,7 @@ from backend.agent.service import SCENES, ChatService
 from backend.approvals import ApprovalDesk
 from backend.decider import DeciderChecker, FakeDeciderClient
 from backend.guard import Outcome
+from backend.rag import InMemoryIndex
 from backend.shop.catalogue import STORE_NAME
 from tests.fakes import ScriptedModel
 
@@ -24,6 +25,7 @@ def make(
         ScriptedModel(calls or [], final=final),
         DeciderChecker(FakeDeciderClient(GOOD if script is None else script)),
         approvals=ApprovalDesk(),
+        index=InMemoryIndex.for_tests(),
     )
 
 
@@ -35,15 +37,6 @@ def test_board_is_hearth_and_cable() -> None:
     assert orders["A1001"]["ticket_id"] == "T-1042"
     assert orders["A3003"]["within_return_window"] is False
     assert len(SCENES) == 11
-
-
-def test_policy_nudge_is_not_shown_in_the_transcript() -> None:
-    runtime = make(final="14-day window from delivery.")
-    state = runtime.chat("How long do I have to return a kettle?")
-    user = next(row for row in state["transcript"] if row["role"] == "user")
-    assert user["text"] == "How long do I have to return a kettle?"
-    assert "lookup_handbook" not in user["text"]
-    assert "[Gate]" not in user["text"]
 
 
 def test_reset_restores_the_catalogue() -> None:
@@ -80,15 +73,15 @@ def test_chat_while_paused_does_not_resume_with_a_string() -> None:
     assert "Approve or deny" in str(again["reply"])
 
 
-def test_handbook_lookup_appends_rag_evidence_to_the_tape() -> None:
+def test_knowledge_lookup_appends_rag_evidence_to_the_tape() -> None:
     runtime = make(
-        [("lookup_handbook", {"question": "How long is the return window?"})],
+        [("search_knowledge", {"question": "How long is the return window?"})],
         final="You have 14 days from delivery.",
     )
     state = runtime.chat("How long do I have to return a kettle?")
     tools = [row["tool"] for row in state["tape"]]
-    assert "lookup_handbook" in tools
-    rag = next(row for row in state["tape"] if row["tool"] == "handbook_evidence")
+    assert "search_knowledge" in tools
+    rag = next(row for row in state["tape"] if row["tool"] == "knowledge_evidence")
     assert rag["source"] == "rag"
     assert rag["outcome"] == Outcome.ALLOW.value
     kinds = {c["kind"] for c in rag["checks"]}
@@ -96,14 +89,14 @@ def test_handbook_lookup_appends_rag_evidence_to_the_tape() -> None:
     assert rag["retried"] is False
 
 
-def test_handbook_abstain_shows_clarify_on_the_tape() -> None:
+def test_knowledge_abstain_shows_clarify_on_the_tape() -> None:
     runtime = make(
-        [("lookup_handbook", {"question": "What is GDPR delete?"})],
+        [("search_knowledge", {"question": "What is GDPR delete?"})],
         script={**GOOD, "relevance": 0.12, "sufficiency": 0.10, "claim": 0.95},
         final="I do not have enough handbook evidence.",
     )
     state = runtime.chat("What is the GDPR delete process in the handbook?")
-    rag = next(row for row in state["tape"] if row["tool"] == "handbook_evidence")
+    rag = next(row for row in state["tape"] if row["tool"] == "knowledge_evidence")
     assert rag["outcome"] == Outcome.CLARIFY.value
     assert rag["retried"] is True
 

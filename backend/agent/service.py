@@ -18,8 +18,7 @@ from backend.decider.checker import DeciderChecker
 from backend.guard.decision import Outcome
 from backend.guard.pipeline import Verdict
 from backend.guard.policy.session import SessionState
-from backend.rag import RagAction, RagAnswer
-from backend.rag.factory import force_hash, prompt_for_agent
+from backend.rag import RagAction, RagAnswer, VectorIndex
 from backend.shop.catalogue import SESSION_ID, SUPERVISOR_NAME, company
 from backend.shop.memory_store import MemoryShopStore, ShopStore
 
@@ -37,12 +36,14 @@ class ChatService:
         approvals: ApprovalDesk,
         on_verdict: VerdictListener | None = None,
         persist: Database | None = None,
+        index: VectorIndex | None = None,
     ) -> None:
         self._model = model
         self._checker = checker
         self.approvals = approvals
         self._outer_on_verdict = on_verdict
         self._persist = persist
+        self._index = index
         self._lock = threading.Lock()
         self.log: MemoryAuditLog | Any = persist.audit if persist is not None else MemoryAuditLog()
         self.tape: list[dict[str, Any]] = []
@@ -63,6 +64,7 @@ class ChatService:
             session=SessionState(SESSION_ID),
             sinks=[self.log],
             on_verdict=self._on_verdict,
+            index=self._index,
             on_rag=self._on_rag,
             approvals=self.approvals,
         )
@@ -102,7 +104,7 @@ class ChatService:
                 self.transcript.append({"role": "system", "text": note})
                 return self.state(paused=True, reply=note)
             self.transcript.append({"role": "user", "text": cleaned})
-            result = self.app.agent(prompt_for_agent(cleaned))
+            result = self.app.agent(cleaned)
             return self._after_turn(result)
 
     def check_claim(self, claim: str) -> dict[str, Any]:
@@ -186,10 +188,8 @@ class ChatService:
 
     def _on_rag(self, answer: RagAnswer) -> None:
         self.tape.append(_rag_tape_row(answer))
-        if force_hash():
-            return
         print(
-            f"  [rag]  {answer.action.value:17} handbook_evidence      "
+            f"  [search]{answer.action.value:17} knowledge_evidence      "
             f"rag      {answer.total_ms:6.0f}ms  {answer.reason}",
             flush=True,
         )
@@ -233,7 +233,7 @@ def _tape_row(verdict: Verdict) -> dict[str, Any]:
 
 
 def _rag_tape_row(answer: RagAnswer) -> dict[str, Any]:
-    """Evidence scores from inside lookup_handbook (not the tool-gate consent row)."""
+    """Evidence scores from inside search_knowledge (not the tool-gate consent row)."""
     outcome = Outcome.ALLOW if answer.action is RagAction.GENERATE else Outcome.CLARIFY
     checks = []
     if answer.p_relevance is not None:
@@ -241,7 +241,7 @@ def _rag_tape_row(answer: RagAnswer) -> dict[str, Any]:
     if answer.p_sufficient is not None:
         checks.append({"kind": "sufficiency", "subject": None, "p_ok": answer.p_sufficient})
     return {
-        "tool": "handbook_evidence",
+        "tool": "knowledge_evidence",
         "outcome": outcome.value,
         "source": "rag",
         "reason": answer.reason,

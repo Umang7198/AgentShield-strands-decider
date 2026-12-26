@@ -1,20 +1,25 @@
-"""ShopHelp handbook retrieval with Decider relevance / sufficiency checks."""
+"""Answer policy questions from the shop's documents.
 
-from backend.rag.answer import PolicyRag, RagAction, RagAnswer
-from backend.rag.documents import Passage, load_handbook
-from backend.rag.embeddings import Embedder, HashEmbedder, SentenceTransformerEmbedder
-from backend.rag.index import InMemoryIndex, VectorIndex, build_index
+``ingest`` loads the documents, ``index`` searches them, and ``answer`` asks the Decider whether
+what was found is relevant and sufficient before Maya may use it.
+"""
+
+from backend.rag.answer import KnowledgeSearch, RagAction, RagAnswer
+from backend.rag.documents import Passage, load_passages
+from backend.rag.embeddings import Embedder, HashEmbedder, MiniLmEmbedder
+from backend.rag.index import ChromaIndex, InMemoryIndex, KnowledgeNotLoaded, VectorIndex
 
 __all__ = [
+    "ChromaIndex",
     "Embedder",
     "HashEmbedder",
     "InMemoryIndex",
+    "KnowledgeNotLoaded",
+    "KnowledgeSearch",
+    "MiniLmEmbedder",
     "Passage",
-    "PolicyRag",
     "RagAction",
     "RagAnswer",
-    "SentenceTransformerEmbedder",
     "VectorIndex",
-    "build_index",
-    "load_handbook",
+    "load_passages",
 ]
