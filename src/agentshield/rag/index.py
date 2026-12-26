@@ -41,12 +41,13 @@ class ChromaIndex:
         collection: str = "shophelp_handbook",
     ) -> None:
         import chromadb
+        import numpy as np
 
         self._passages = {p.id: p for p in passages}
         self._embedder = embedder
         client = chromadb.EphemeralClient()
         coll = client.get_or_create_collection(collection, metadata={"hnsw:space": "cosine"})
-        vectors = embedder.embed([p.text for p in passages])
+        vectors = np.asarray(embedder.embed([p.text for p in passages]), dtype=np.float32)
         coll.add(
             ids=[p.id for p in passages],
             embeddings=vectors,
@@ -56,7 +57,9 @@ class ChromaIndex:
         self._coll = coll
 
     def search(self, query: str, k: int = 4) -> tuple[tuple[Passage, float], ...]:
-        q = self._embedder.embed([query])
+        import numpy as np
+
+        q = np.asarray(self._embedder.embed([query]), dtype=np.float32)
         result = self._coll.query(query_embeddings=q, n_results=max(1, k))
         ids = (result.get("ids") or [[]])[0]
         distances = (result.get("distances") or [[]])[0]
