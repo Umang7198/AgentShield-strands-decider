@@ -326,8 +326,8 @@ class TestDecisionMapping:
         e = make([rule("a", tool="look"), rule("b", tool="mail")])
         assert e.evaluate(call("look")).risk is RiskTier.LOW
         assert e.evaluate(call("mail")).risk is RiskTier.MEDIUM
-        assert e.risk_for("pay") is RiskTier.HIGH
-        assert e.risk_for("mystery") is RiskTier.HIGH
+        assert e.evaluate(call("pay")).risk is RiskTier.HIGH
+        assert e.evaluate(call("mystery")).risk is RiskTier.HIGH
 
 
 class TestDeterminism:

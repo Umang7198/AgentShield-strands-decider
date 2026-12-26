@@ -74,7 +74,7 @@ backend/
   approvals/       requests waiting for a person
   activity/        what happened to each action (shown in the UI)
   audit/           permanent log of every guard decision
-  observability/   OpenTelemetry traces and metrics
+  observability/   OpenTelemetry spans; not exported yet, Langfuse will connect here
 frontend/          React + Vite UI
 config/            policy.yaml (rules), thresholds.yaml (Decider scores needed)
 data/knowledge/    policy documents, one Markdown file per topic

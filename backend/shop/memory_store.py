@@ -1,4 +1,4 @@
-"""In-memory Hearth & Cable catalogue. No network: enough for the gate and the desk UI."""
+"""In-memory Hearth & Cable catalogue. No network: enough for the guard and tests."""
 
 from __future__ import annotations
 
@@ -186,7 +186,7 @@ class MemoryShopStore:
 
     @classmethod
     def seed(cls) -> MemoryShopStore:
-        """Catalogue used by the demo, the desk UI and the tests."""
+        """Catalogue used by the demo and the tests."""
         return cls(
             orders={oid: Order.from_seed(seed) for oid, seed in ORDERS.items()},
             customers={cid: Customer.from_seed(seed) for cid, seed in CUSTOMERS.items()},

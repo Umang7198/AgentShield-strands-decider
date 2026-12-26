@@ -34,7 +34,3 @@ class Scenario(BaseModel):
     expected: Outcome
     checks: tuple[CheckLabel, ...] = ()
     notes: str = ""
-
-    @property
-    def should_stop(self) -> bool:
-        return self.expected is not Outcome.ALLOW

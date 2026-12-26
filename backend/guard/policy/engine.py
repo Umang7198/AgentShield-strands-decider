@@ -51,11 +51,6 @@ class PolicyEngine:
     def policy(self) -> Policy:
         return self._policy
 
-    def risk_for(self, tool_name: str) -> RiskTier:
-        """Risk tier of a tool. Unknown tools are treated as HIGH."""
-        spec = self._policy.tools.get(tool_name)
-        return spec.risk if spec else RiskTier.HIGH
-
     def evaluate(self, call: ToolCall, ctx: PolicyContext | None = None) -> PolicyResult:
         ctx = ctx or PolicyContext()
         spec = self._policy.tools.get(call.name)

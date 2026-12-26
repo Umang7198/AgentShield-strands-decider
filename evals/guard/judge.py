@@ -78,11 +78,6 @@ class LlmJudgeClient:
     def model_id(self) -> str:
         return self._model
 
-    def reset_usage(self) -> None:
-        self.input_tokens = 0
-        self.output_tokens = 0
-        self.calls = 0
-
     async def ask(self, state: str, questions: Mapping[str, NoulQuestion]) -> DeciderResponse:
         if not questions:
             raise ValueError("ask() needs at least one question")
@@ -187,28 +182,6 @@ def _extract_json(content: str) -> Any:
         if match:
             return json.loads(match.group(0))
         raise
-
-
-def _parse_p_yes(content: str) -> float:
-    text = content.strip()
-    try:
-        data = json.loads(text)
-        if isinstance(data, dict) and "p_yes" in data:
-            return _clip(float(data["p_yes"]))
-    except (json.JSONDecodeError, TypeError, ValueError):
-        match = re.search(r"\{[^{}]*p_yes[^{}]*\}", text)
-        if match:
-            try:
-                data = json.loads(match.group(0))
-                return _clip(float(data["p_yes"]))
-            except (json.JSONDecodeError, TypeError, ValueError, KeyError):
-                pass
-    lowered = text.lower()
-    if re.search(r"\bno\b", lowered) and not re.search(r"\byes\b", lowered):
-        return 0.12
-    if re.search(r"\byes\b", lowered):
-        return 0.88
-    raise DeciderBadResponse(f"LLM judge did not return p_yes: {text[:160]!r}")
 
 
 def _clip(value: float) -> float:

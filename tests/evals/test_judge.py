@@ -4,14 +4,7 @@ import httpx
 import pytest
 
 from backend.decider.client import NoulQuestion
-from evals.guard.judge import LlmJudgeClient, _parse_p_yes, estimate_usd, load_prices
-
-
-def test_parse_p_yes_json_and_yes_no() -> None:
-    assert _parse_p_yes('{"p_yes": 0.81}') == pytest.approx(0.81)
-    assert _parse_p_yes("yes") == pytest.approx(0.88)
-    assert _parse_p_yes("No.") == pytest.approx(0.12)
-    assert _parse_p_yes('prefix {"p_yes": 0.4} suffix') == pytest.approx(0.4)
+from evals.guard.judge import LlmJudgeClient, estimate_usd, load_prices
 
 
 def test_load_prices_and_estimate() -> None:
