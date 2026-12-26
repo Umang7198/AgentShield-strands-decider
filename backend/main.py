@@ -7,6 +7,7 @@ poetry run python -m backend.main --fake-decider --port 8090
 from __future__ import annotations
 
 import argparse
+import socket
 import threading
 import time
 import webbrowser
@@ -52,6 +53,26 @@ def print_verdict(verdict: Any) -> None:
     )
 
 
+def pick_port(wanted: int) -> int:
+    """The wanted port, or the first free one from 8080. Never shares a port with another program."""
+
+    def busy(port: int) -> bool:
+        with socket.socket() as probe:
+            probe.settimeout(0.5)
+            return probe.connect_ex(("127.0.0.1", port)) == 0
+
+    if wanted:
+        if busy(wanted):
+            raise SystemExit(
+                f"Port {wanted} is in use. Choose another: APP_PORT in .env, or --port"
+            )
+        return wanted
+    for port in range(8080, 8099):
+        if not busy(port):
+            return port
+    raise SystemExit("Ports 8080-8098 are all in use. Set APP_PORT in .env")
+
+
 def main() -> int:
     load_env()
     cfg = settings()
@@ -65,6 +86,7 @@ def main() -> int:
     )
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     args = parser.parse_args()
+    args.port = pick_port(args.port)
 
     from backend.agent.service import ChatService
     from backend.api import create_app

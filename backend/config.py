@@ -41,7 +41,7 @@ class Settings:
     fake_decider: bool
     # App
     host: str
-    port: int
+    port: int  # 0 = first free port from 8080
     database_url: str
     approval_token: str
     otel_endpoint: str
@@ -69,7 +69,7 @@ def settings() -> Settings:
         decider_device=_text("DECIDER_DEVICE", "mlx"),
         fake_decider=flag("FAKE_DECIDER") is True,
         host=_text("APP_HOST", "127.0.0.1"),
-        port=int(_text("APP_PORT", "8080")),
+        port=int(_text("APP_PORT", "0")),
         database_url=_text("DATABASE_URL", f"sqlite:///{STATE_DIR / 'agentshield.db'}"),
         approval_token=_text("APPROVAL_TOKEN"),
         otel_endpoint=_text("OTEL_EXPORTER_OTLP_ENDPOINT"),

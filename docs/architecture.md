@@ -1,48 +1,34 @@
 # Architecture
 
-AgentShield is a control plane in front of tool calls. The host LLM (Maya) proposes work; the Shield decides whether it may run. The live demo is ShopHelp at Hearth & Cable.
+## One message, start to finish
 
-## Pipeline
+1. The UI posts to `/api/chat`. `backend/agent/service.py` runs one turn at a time.
+2. Maya (Strands Agents, `backend/agent/builder.py`) decides to use a tool.
+3. `backend/agent/guard_hook.py` stops the call and asks the guard, `backend/guard/pipeline.py`.
+4. The guard decides. The tool runs, or Maya is told why not.
+5. Maya replies. Her reply is checked against the conversation and tool results.
+6. Each step updates an activity row, which the UI shows.
 
-Order is the design. Later stages never override an earlier hard stop.
+## The guard
 
-1. **Policy** (`policies/shophelp.yaml`) — deterministic YAML. Unknown tools **block**. Argument `$ctx` facts fail closed if the agent skipped lookup. A matching `block` or `require_approval` rule is the decision; the Decider is not asked.
-2. **Decider** — Strands Decider 2B (`POST /v1/systemone`) answers versioned yes/no questions (`arg:*`, `consent`, optional `premature`, `claim`). Question set **v2**.
-3. **Matrix** (`policies/thresholds.yaml`) — weakest `p_ok ≤ block_below` → **BLOCK**; **HIGH** risk → **REQUIRE_APPROVAL** (never auto-allow); all checks above per-kind bars → **ALLOW**; else **CLARIFY**. Frozen on the val split; see [benchmark-results.md](benchmark-results.md).
+Later steps never override an earlier stop.
 
-If the Decider is unreachable the result is fail-closed **fallback** (clarify on low risk, require approval otherwise). Policy **BLOCK** cannot be lifted by confidence.
+1. **Rules** (`config/policy.yaml`). Unknown tools are blocked. If a rule matches, that is the decision and the Decider is not asked. Rules use facts about the order named in the call. Status and return window are read from the shop at that moment; the refundable amount is known only after a lookup, so a refund without one is blocked.
+2. **Decider** (`backend/decider/`). Yes/no questions with a score from 0 to 1: did each argument come from the conversation, and did the customer ask for this? Lookups skip the second question (`ask_consent: false`), because they are steps towards an answer.
+3. **Matrix** (`backend/guard/matrix.py`). A very low score blocks. High risk needs approval. If every score meets its bar in `config/thresholds.yaml`, the call is allowed. Otherwise Maya must ask.
 
-```mermaid
-flowchart TB
-  Maya["Maya / host LLM"] --> Handler["before_tool_call"]
-  Handler --> Policy["1. Policy YAML"]
-  Policy -->|rule fires| Matrix["3. Matrix"]
-  Policy -->|no rule| Decider["2. Decider 2B"]
-  Decider --> Matrix
-  Matrix -->|ALLOW| Tools["Shop tools"]
-  Matrix -->|CLARIFY / BLOCK| Maya
-  Matrix -->|REQUIRE_APPROVAL| Priya["Priya"]
-  Priya -->|approve / deny| Tools
-```
+If the Decider cannot be reached: low risk asks the customer, everything else goes to Priya.
 
-`Shield.evaluate` is framework-agnostic (`ToolCall` in, `Verdict` out). Strands is the adapter: `Proceed` / `Guide` / interrupt / `Deny`. Claims use a synthetic tool name `agent_claim`.
+## Approvals
 
-## ShopHelp
+A request pauses the agent. Approving resumes it and runs exactly that call, once. Requests expire after 15 minutes. Expired, declined or already answered requests never run. A restart or a new conversation closes open requests, because the paused agent is gone.
 
-Maya is the support copilot; Priya is the human on the desk. Catalogue, audit, and approvals persist in SQLite (default) or Postgres.
+## Knowledge (RAG)
 
-| Id | Who | What |
-|---|---|---|
-| A1001 | Sam Patel (C42) | $89.99 headphones, shipped, injection note |
-| A2002 | Sam | $249 kettle, processing |
-| A3003 | Ann Lee (C99) | $19.50 cable, delivered, outside the 14-day window |
+`make ingest` splits each document by heading, embeds the passages with MiniLM and stores them in Chroma. Passage ids such as `returns#return-window` stay stable, so evals can refer to them.
 
-Tools: lookup order/profile, email, address change, cancel, refund, GDPR delete, and `lookup_handbook` (return/shipping RAG). Writes still go through the same gate.
+When Maya searches, the Decider checks that the passages are relevant and contain the answer. If not, the search is retried once with other words; after that Maya is told not to guess.
 
-Handbook RAG: markdown → embed → top-k → Decider **relevance** and **sufficiency** → generate, retry once, or abstain. `python app.py` uses MiniLM + Chroma when `.[rag]` is installed; otherwise a hash embedder + in-memory index. Pytest always forces the hash path (`AGENTSHIELD_RAG_HASH=1`). Policy-looking questions get a hidden nudge so Maya calls `lookup_handbook` instead of inventing rules.
+## Storage
 
-## What is not here
-
-- No Streamlit dashboard (the FastAPI four-pane desk in `frontend/` is the UI).
-- No `before_model_call` routing to many hosted models.
-- No Grafana. Results live in git-tracked `reports/` markdown+JSON.
+SQLite in `.data/` by default, or Postgres through `DATABASE_URL`. It holds the shop, approvals, activity and the audit log. The conversation is in memory.

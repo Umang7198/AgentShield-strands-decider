@@ -1,16 +1,16 @@
-# One command on a new machine:
-#   cp .env.example .env   # fill OPENAI_API_KEY, OPENAI_BASE_URL, MODEL_ID
-#   docker compose up --build
-# Desk: http://127.0.0.1:8080/
+# docker compose up --build        then open http://127.0.0.1:8080
 #
-# One container: backend + frontend + SQLite. Optional Postgres: --profile postgres
+# Needs .env with your LLM keys. The Decider runs on the host, not in the container:
+#   make decider
+#   FAKE_DECIDER=0 docker compose up --build
+# Without it, only fixed rules and risk levels protect the tools (the UI says so).
 
 services:
   app:
     build: .
     image: agentshield:local
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
     env_file:
       - path: .env
         required: false
@@ -18,25 +18,16 @@ services:
       APP_HOST: 0.0.0.0
       APP_PORT: 8080
       FAKE_DECIDER: ${FAKE_DECIDER:-1}
-      DECIDER_URL: ${DECIDER_URL:-http://host.docker.internal:8099}
-      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/agentshield.db}
+      # 127.0.0.1 would mean the container itself, so these do not reuse the values in .env.
+      DECIDER_URL: ${DOCKER_DECIDER_URL:-http://host.docker.internal:8099}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-}
     volumes:
-      - agentshield_data:/data
+      - agentshield_state:/app/.data
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)",
-        ]
-      interval: 20s
-      timeout: 5s
-      retries: 5
-      start_period: 25s
 
+  # Optional. docker compose --profile postgres up
+  # with DOCKER_DATABASE_URL=postgresql+psycopg://agentshield:agentshield@postgres:5432/agentshield
   postgres:
     profiles: ["postgres"]
     image: postgres:16
@@ -45,15 +36,10 @@ services:
       POSTGRES_PASSWORD: agentshield
       POSTGRES_DB: agentshield
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - agentshield_pg:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U agentshield -d agentshield"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
 volumes:
-  agentshield_data:
+  agentshield_state:
   agentshield_pg:
