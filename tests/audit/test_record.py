@@ -3,8 +3,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from agentshield.audit import REDACTED, AuditRecord, Redactor, build_record
-from agentshield.core import (
+from backend.audit import REDACTED, AuditRecord, Redactor, build_record
+from backend.guard import (
     CheckKind,
     CheckResult,
     Decision,
@@ -13,7 +13,7 @@ from agentshield.core import (
     RiskTier,
     ToolCall,
 )
-from agentshield.policy.models import PolicyResult
+from backend.guard.policy.models import PolicyResult
 
 
 def _record(

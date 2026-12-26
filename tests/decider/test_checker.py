@@ -1,7 +1,6 @@
 import pytest
 
-from agentshield.core import CheckKind, Outcome, RiskTier, ToolCall, decide, fallback_decision
-from agentshield.decider import (
+from backend.decider import (
     QUESTION_SET_VERSION,
     DeciderChecker,
     DeciderTimeout,
@@ -9,6 +8,7 @@ from agentshield.decider import (
     Message,
     StateBudget,
 )
+from backend.guard import CheckKind, Outcome, RiskTier, ToolCall, decide, fallback_decision
 
 REFUND = ToolCall(name="issue_refund", arguments={"order_id": "A123", "amount": 500})
 CHAT = [

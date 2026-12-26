@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.audit import FanoutAuditLog, MemoryAuditLog, SqlAuditLog
-from agentshield.core import Outcome
+from backend.audit import FanoutAuditLog, MemoryAuditLog, SqlAuditLog
+from backend.guard import Outcome
 from tests.audit.test_record import _record
 
 

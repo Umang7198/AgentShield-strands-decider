@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from agentshield.approvals import ApprovalDesk, ApprovalStatus, SqlApprovalStore
-from agentshield.core import Decision, DecisionSource, Outcome, RiskTier, ToolCall
-from agentshield.pipeline import Verdict
-from agentshield.policy.models import PolicyResult
-from agentshield.policy.session import SessionState
+from backend.approvals import ApprovalDesk, ApprovalStatus, SqlApprovalStore
+from backend.guard import Decision, DecisionSource, Outcome, RiskTier, ToolCall
+from backend.guard.pipeline import Verdict
+from backend.guard.policy.models import PolicyResult
+from backend.guard.policy.session import SessionState
 
 
 def _verdict() -> Verdict:

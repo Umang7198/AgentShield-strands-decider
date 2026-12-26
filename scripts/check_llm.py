@@ -12,17 +12,15 @@ Checks, in order (stops at the first failure):
 
 from __future__ import annotations
 
-import os
 import sys
 from typing import Any
 
-from dotenv import load_dotenv
+from backend.config import load_env, settings
 
-load_dotenv()
-
-API_KEY = os.environ.get("OPENAI_API_KEY", "")
-BASE_URL = os.environ.get("OPENAI_BASE_URL", "")
-MODEL_ID = os.environ.get("MODEL_ID", "")
+load_env()
+API_KEY = settings().openai_api_key
+BASE_URL = settings().openai_base_url
+MODEL_ID = settings().model_id
 
 
 def short(exc: Exception) -> str:

@@ -2,18 +2,18 @@ from datetime import timedelta
 
 import pytest
 
-from agentshield.approvals import (
+from backend.approvals import (
     ApprovalDesk,
     ApprovalNotFound,
     ApprovalNotPending,
     ApprovalStatus,
     excerpt,
 )
-from agentshield.core import Decision, DecisionSource, Outcome, RiskTier, ToolCall
-from agentshield.decider.state import Message
-from agentshield.pipeline import Verdict
-from agentshield.policy.models import PolicyResult
-from agentshield.policy.session import SessionState
+from backend.decider.state import Message
+from backend.guard import Decision, DecisionSource, Outcome, RiskTier, ToolCall
+from backend.guard.pipeline import Verdict
+from backend.guard.policy.models import PolicyResult
+from backend.guard.policy.session import SessionState
 
 
 def _verdict(**args: object) -> Verdict:
@@ -91,6 +91,9 @@ class TestDesk:
         expired = desk.expire_due()
         assert expired[0].status is ApprovalStatus.EXPIRED
         assert expired[0].resolved_by == "timeout"
+        assert seen == []  # reading or expiring never calls the agent
+        for tell_agent in desk.take_expired():
+            tell_agent()
         payload = seen[0]
         assert isinstance(payload, list)
         assert payload[0]["interruptResponse"]["response"] == "no"

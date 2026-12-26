@@ -1,77 +1,62 @@
-.PHONY: install install-rag test lint format typecheck decider decider-check llm-check app demo eval eval-live eval-judge calibrate db-up db-down docker-up docker-down
+.DEFAULT_GOAL := help
+.PHONY: help setup ingest build run dev test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
 
-DECIDER_MODEL ?= StrandsAgents/strands-decider-2B-qwen3.5-v1-2610
-DECIDER_PORT  ?= 8099
+help:            ## Show these commands
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
-install:
-	uv pip install -e ".[strands,dev]"
+setup:           ## Install everything (run once)
+	poetry install --with decider
+	npm --prefix frontend ci
+	@test -f .env || (cp .env.example .env && echo "Created .env - add your LLM keys to it")
+	@$(MAKE) ingest
 
-# MiniLM + Chroma for handbook RAG (python app.py auto-detects these).
-install-rag:
-	uv pip install -e ".[strands,dev,rag]"
+ingest:          ## Load data/knowledge into the vector DB
+	poetry run python -m backend.rag.ingest
 
-test:
-	pytest
+build:           ## Build the web UI
+	npm --prefix frontend run build
+
+run: ingest build ## Start the whole app (prints its address)
+	poetry run python -m backend.main
+
+dev: ingest      ## Same, with live reload of the UI at http://127.0.0.1:5173
+	BACKEND_URL=http://127.0.0.1:8090 npm --prefix frontend run dev & UI=$$!; trap "kill $$UI" EXIT INT TERM; \
+	poetry run python -m backend.main --no-browser --port 8090
+
+test:            ## Lint, type check and tests, in parallel
+	@$(MAKE) -j3 lint types unit
 
 lint:
-	ruff check .
-	ruff format --check .
+	poetry run ruff check .
+	poetry run ruff format --check .
 
-format:
-	ruff format .
-	ruff check --fix .
+types:
+	poetry run mypy backend evals
 
-typecheck:
-	mypy src
+unit:
+	poetry run pytest -q
 
-# Run the Decider model server (Apple silicon / MLX). Blocks the terminal.
-decider:
-	strands-decider serve $(DECIDER_MODEL) --device mlx --port $(DECIDER_PORT)
+format:          ## Fix formatting
+	poetry run ruff format .
+	poetry run ruff check --fix .
 
-# Check the Decider server is up and answering.
-decider-check:
-	python scripts/check_decider.py
+decider:         ## Run only the Decider model server (make run starts it for you)
+	poetry run strands-decider serve StrandsAgents/strands-decider-2B-qwen3.5-v1-2610 --device mlx --port 8099
 
-# Check the host-agent LLM endpoint (reads .env).
-llm-check:
-	python scripts/check_llm.py
+check-decider:   ## Is the Decider answering?
+	poetry run python scripts/check_decider.py
 
-# One container on a new machine: backend + frontend + SQLite.
-# Copy .env.example to .env first (LLM keys). Then: make docker-up
-docker-up:
-	docker compose up --build
+check-llm:       ## Is your LLM endpoint working?
+	poetry run python scripts/check_llm.py
 
-docker-down:
-	docker compose down
+eval:            ## Guard eval without any model (checks the harness)
+	poetry run python -m evals.scripts.run_eval
 
-# Optional Postgres (not required for docker-up). Then set DATABASE_URL.
-db-up:
-	docker compose --profile postgres up -d postgres
+eval-live:       ## Guard eval against the real Decider
+	poetry run python -m evals.scripts.run_eval --live --modes full,policy,none --out evals/reports/shophelp-live.md
 
-db-down:
-	docker compose --profile postgres down
+eval-judge:      ## Same questions answered by your LLM, for comparison
+	poetry run python -m evals.scripts.run_judge --split all --out evals/reports/shophelp-judge.md
 
-# One process: desk UI + API. Starts the Decider too if :8099 is down.
-# Persists to sqlite:///agentshield.db unless DATABASE_URL is set.
-app:
-	python app.py
-
-# Interactive ShopHelp agent (needs .env; Decider at DECIDER_URL unless --fake-decider).
-demo:
-	python scripts/shophelp_demo.py --port 8080
-
-# Evaluation harness. Oracle uses gold labels as Decider answers (no model server).
-eval:
-	python scripts/run_eval.py --split all --write-splits
-
-# Same set against the live local Decider. Writes git-tracked reports/.
-eval-live:
-	python scripts/run_eval.py --live --split all --modes full,policy,none --out reports/shophelp-live.md
-
-# Host LLM answering the same Decider questions (Baseline B).
-eval-judge:
-	python scripts/run_judge.py --split all --out reports/shophelp-judge.md
-
-# Sweep thresholds on val rows from the live dump; pass --write to freeze YAML.
-calibrate:
-	python scripts/calibrate_thresholds.py --rows reports/shophelp-live.json --write
+calibrate:       ## Choose thresholds from the live eval
+	poetry run python -m evals.scripts.calibrate_thresholds --rows evals/reports/shophelp-live.json --write
