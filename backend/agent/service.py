@@ -173,6 +173,7 @@ class ChatService:
 
     def _after_turn(self, result: Any) -> None:
         if getattr(result, "stop_reason", None) == "interrupt":
+            self._trace.output = f"(waiting for {SUPERVISOR_NAME})"
             return  # the waiting action is already in the conversation
         reply = str(result).strip()
         if not reply:

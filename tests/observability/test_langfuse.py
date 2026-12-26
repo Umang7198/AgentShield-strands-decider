@@ -139,6 +139,8 @@ def test_the_decision_is_scored_on_the_trace_that_asked(sent: Sent, action: str,
     assert sent.scores()["human_approval"] == (want, asked.trace_id)
     roots = [s for s in sent.spans() if s.parent is None]
     assert names(roots) == ["chat turn", "approval"]
+    outputs = [(s.attributes or {})["langfuse.observation.output"] for s in roots]
+    assert outputs == ["(waiting for Priya)", "All done."]
     assert len({(s.attributes or {})["session.id"] for s in roots}) == 1
 
 
