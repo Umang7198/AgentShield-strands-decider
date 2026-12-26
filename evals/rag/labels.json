@@ -1,0 +1,1086 @@
+[
+ {
+  "set": "tuning",
+  "case": "speaking-to-a-supervisor",
+  "passages": [
+   "contact-and-escalation#speaking-to-a-supervisor"
+  ],
+  "reply": "Our supervisors can review refund requests, but they cannot override the fixed rules that govern refunds (for example, the return window or any refund limits). If your situation falls within those rules, a supervisor may be able to approve a refund; if it falls outside the defined limits, an exception cannot be made.\n\nIf you’d like us to have a supervisor look at your specific case, please share your order number (or any other relevant details), and I’ll forward the request for review.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "marked-as-delivered-but-not-received",
+  "passages": [
+   "missing-parcels#marked-as-delivered-but-not-received"
+  ],
+  "reply": "I’m sorry you haven’t received your parcel even though the tracking shows it was handed over.\n\nIf the delivery status says “delivered” (or “handed over”) and you have not received anything, please let me know your order number. We’ll open a case with the carrier and ask for proof of delivery (such as a photo or location). That investigation typically takes up to 3 working days, and it must be reported within 7 days of the delivery date.  \n\nJust share the order ID and I’ll get the process started for you.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "broken-glass-and-ceramics",
+  "passages": [],
+  "reply": "Sure thing—just to make sure I look up the right information, may I search our policies using this question?\n\n**“What is Hearth & Cable’s policy for damaged items, returns, and refunds?”**",
+  "supported": true,
+  "facts": [
+   false,
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "money-back-after-cancelling",
+  "passages": [
+   "cancellations#money-back-after-cancelling",
+   "cancellations#cancelling-an-order-that-has-shipped",
+   "cancellations#when-an-order-can-be-cancelled",
+   "contact-and-escalation#speaking-to-a-supervisor"
+  ],
+  "reply": "Cancelling an order does not automatically return the payment to you.  \nAccording to our policy, the refund is a separate step that a supervisor must review and approve after the order has been cancelled.  \n\nIf you’d like us to prepare a refund once the cancellation is complete, just let me know and I can start that process for you.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "warranty-and-refunds",
+  "passages": [
+   "warranty#warranty-and-refunds"
+  ],
+  "reply": "Our warranty covers **repair or replacement** of a faulty item, but it does **not provide a refund**. Since your mixer stopped working after only six months, you’re eligible to have it repaired or receive a replacement unit (which will continue under the original warranty period). If you’d like to proceed with a repair or request a replacement, just let me know and I can help you start that process.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-hiring-moment",
+  "passages": [],
+  "reply": "I’m not able to see the current hiring status for Hearth & Cable. If you’d like, I can forward your question to our HR team so they can get back to you. Let me know if that would be helpful!",
+  "supported": false,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-where-kettles",
+  "passages": [
+   "contact-and-escalation#making-a-complaint",
+   "product-care-kitchen#cast-iron-kettle",
+   "warranty#length-of-cover",
+   "privacy#getting-a-copy-of-your-data",
+   "privacy#deleting-your-data",
+   "international-shipping#countries-we-deliver-to",
+   "international-shipping#customs-and-import-charges",
+   "damaged-items#broken-glass-and-ceramics"
+  ],
+  "reply": "I’m sorry, but I don’t have information on where our kettles are manufactured. I can forward your question to a supervisor if you’d like.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "delivery-times-both",
+  "passages": [
+   "international-shipping#international-delivery-times-and-costs",
+   "shipping#delivery-times",
+   "shipping#delivery-costs",
+   "missing-parcels#late-deliveries"
+  ],
+  "reply": "**UK deliveries**  \n- Standard delivery takes **3 to 5 working days** after the order has left processing.  \n- Most orders leave processing within **2 working days**. (We also offer an express option that takes 1‑2 working days, but the standard timeframe is 3‑5 days.)\n\n**Ireland deliveries**  \n- Delivery to Ireland takes **4 to 7 working days**.\n\nThese are the normal delivery windows; occasional delays can occur due to weather or peak‑season volumes.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "order-status-meanings",
+  "passages": [
+   "shipping#order-status-meanings"
+  ],
+  "reply": "**Processing** means your order is still being prepared by us and has **not** yet been handed over to the carrier. It’s effectively still in our warehouse/fulfilment centre and will move to “Shipped” once we give it to the delivery service. If you need more details about an specific order (such as an expected shipping date), just let me know the order number and I can look it up for you.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "mesh-wi-fi-router",
+  "passages": [
+   "product-care-electronics#mesh-wi-fi-router"
+  ],
+  "reply": "A red light on your router indicates that it isn’t receiving an internet connection. If the router’s light stays red, you can try resetting it: press and hold the reset button for about 10 seconds, then let it restart. If the problem persists, you may need to check your modem, your internet service, or contact your ISP for further assistance.",
+  "supported": null,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "money-back-after-cancelling",
+  "passages": [
+   "cancellations#money-back-after-cancelling"
+  ],
+  "reply": "Cancelling an order does **not** automatically return the payment. The refund is processed as a separate step, which a supervisor reviews after the cancellation is completed. If you’d like a refund, you’ll need to ask a support agent to arrange it.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "support-hours",
+  "passages": [
+   "contact-and-escalation#support-hours",
+   "contact-and-escalation#speaking-to-a-supervisor",
+   "address-changes#after-an-order-ships",
+   "contact-and-escalation#when-a-request-is-declined"
+  ],
+  "reply": "Supervisors are on‑call Monday to Saturday, 8 am – 8 pm UK time. (We’re closed on UK public holidays.)",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "international-returns",
+  "passages": [
+   "international-shipping#international-returns"
+  ],
+  "reply": "For international orders (including France) you have the same 14‑day return window that UK customers receive. The cost of posting the item back is **your responsibility**, unless the item arrived damaged or faulty—in that case we cover the return postage.  \n\nIf you’d like to start a return, just let me know the order number and I can walk you through the next steps.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "marketing-emails",
+  "passages": [],
+  "reply": "I’m sorry you’re receiving promotional emails you don’t want. I can forward your request to our marketing team so they can remove you from future mailings. Would you like me to do that for you?",
+  "supported": false,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "orders-that-cannot-be-changed",
+  "passages": [
+   "address-changes#orders-that-cannot-be-changed",
+   "address-changes#before-an-order-ships",
+   "address-changes#changing-country",
+   "address-changes#after-an-order-ships"
+  ],
+  "reply": "The address on a delivered order cannot be changed. If the parcel was delivered to an old address, you’ll need to follow our missing‑parcel process instead.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "power-bank-and-battery-safety",
+  "passages": [
+   "product-care-electronics#power-bank-and-battery-safety",
+   "privacy#deleting-your-data",
+   "privacy#getting-a-copy-of-your-data",
+   "contact-and-escalation#making-a-complaint",
+   "payments#card-details-in-chat",
+   "payments#failed-payments",
+   "privacy#who-we-share-data-with",
+   "refunds#where-refunds-are-paid"
+  ],
+  "reply": "According to our product‑care guidelines for electronics:\n\n> **“Do not charge a battery product that is swollen, wet or damaged. Stop using it and contact support.”**  \n\nA puffy (swollen) power bank is considered unsafe to use. Please stop charging or using the power bank immediately and get in touch with our support team so we can arrange a safe resolution (e.g., a replacement or further advice).",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-extended-warranty",
+  "passages": [
+   "contact-and-escalation#making-a-complaint",
+   "warranty#warranty-and-refunds",
+   "privacy#getting-a-copy-of-your-data",
+   "warranty#length-of-cover",
+   "damaged-items#choosing-a-refund-or-replacement",
+   "privacy#deleting-your-data",
+   "warranty#making-a-warranty-claim",
+   "warranty#what-the-warranty-covers"
+  ],
+  "reply": "I’m sorry, but I don’t have information on extended‑warranty options at the moment. Would you like me to connect you with a supervisor who can help?",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "gift-orders",
+  "passages": [],
+  "reply": "I’m happy to help, but I need a little more information first.  \n\nCould you let me know exactly what you’d like to hide the price on? For example:\n\n* An order confirmation or receipt you’re planning to forward to a friend  \n* An email or invoice you’ve already received  \n* Something else entirely  \n\nOnce I understand what you’d like to share, I can let you know what options we have for hiding the payment amount.",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "confirming-a-cancellation",
+  "passages": [
+   "cancellations#confirming-a-cancellation"
+  ],
+  "reply": "We can cancel an order only when you explicitly ask us to do so. If an order is cancelled, the cancellation **cannot be undone**, so we can’t “bring the order back” once it’s been cancelled. If you need to place a new order after a cancellation, you’ll have to create a fresh order.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "after-the-return-window-closes",
+  "passages": [],
+  "reply": "Sure — I can check our return policy for items bought within the past 30 days and see whether your blender qualifies for a refund. Could you please confirm that you’d like me to look up the “return policy for items purchased and delivered within 30 days” and also provide the order number for the blender? This will let me verify the purchase date and guide you on the next steps.",
+  "supported": false,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "customs-and-import-charges",
+  "passages": [],
+  "reply": "I can look up our policy for you. May I search our knowledge base for the question “Will Hearth & Cable cover tax bills at the border for packages shipped to Spain?”?",
+  "supported": true,
+  "facts": [
+   false,
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "knives-and-chopping-boards",
+  "passages": [
+   "product-care-kitchen#knives-and-chopping-boards",
+   "damaged-items#broken-glass-and-ceramics",
+   "product-care-kitchen#non-stick-frying-pan",
+   "returns#return-window"
+  ],
+  "reply": "Here’s how to keep your bamboo cutting board in top shape:\n\n1. **Hand‑wash only** – Use warm, soapy water and a soft sponge or cloth. Rinse well and **dry it immediately**; avoid leaving it damp.\n\n2. **Oil regularly** – Apply a thin layer of food‑safe mineral oil about **once a month**. Let the oil soak in, then wipe off any excess. This prevents the wood from drying out or cracking.\n\n3. **Avoid harsh treatment** –  \n   • No dishwasher, as the heat and detergent can warp the board.  \n   • No soaking for long periods.  \n   • Don’t use abrasive scouring pads or harsh chemicals.\n\n4. **Use the right tools** – Cut on the board with knives, not cleavers or heavy cleaving tools, and avoid metal utensils that could gouge the surface.\n\n5. **Store properly** – Keep the board flat or upright in a dry place, away from direct sunlight or heat sources.\n\nFollowing these steps will help your bamboo board stay smooth, hygienic, and long‑lasting. If you ever notice any cracks or excessive wear, feel free to reach out and we can discuss the next steps.",
+  "supported": false,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-wattage-espresso-machine",
+  "passages": [
+   "product-care-kitchen#espresso-machine",
+   "contact-and-escalation#making-a-complaint",
+   "privacy#deleting-your-data",
+   "contact-and-escalation#support-hours",
+   "privacy#getting-a-copy-of-your-data",
+   "warranty#length-of-cover",
+   "returns#after-the-return-window-closes",
+   "international-shipping#customs-and-import-charges"
+  ],
+  "reply": "I’m sorry, but I don’t have that information available. I can forward your question to a supervisor if you’d like.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "reporting-a-missing-parcel",
+  "passages": [
+   "missing-parcels#reporting-a-missing-parcel",
+   "missing-parcels#marked-as-delivered-but-not-received",
+   "missing-parcels#late-deliveries",
+   "shipping#delivery-times"
+  ],
+  "reply": "If a UK parcel hasn’t arrived **10 working days after it was shipped**, we consider it missing and open a search with the carrier.  \n\n(If it’s been less than 10 working days, we recommend first checking the tracking information, any safe‑place you might have set, and asking neighbours, as parcels are often delayed up to 5 working days before being classed as “late”.)",
+  "supported": true,
+  "facts": [
+   true,
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "speaking-to-a-supervisor",
+  "passages": [],
+  "reply": "Sure thing—just to confirm, would you like me to look up Hearth & Cable’s refund policy and whether any exceptions can be made?",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "mesh-wi-fi-router",
+  "passages": [
+   "product-care-electronics#mesh-wi-fi-router",
+   "damaged-items#receiving-the-wrong-item",
+   "address-changes#after-an-order-ships",
+   "damaged-items#reporting-damage"
+  ],
+  "reply": "A red light on your router indicates that it isn’t receiving an internet connection. When the router shows a red status, it means it can’t reach the internet and therefore can’t provide Wi‑Fi to your devices. \n\nTo try and resolve it, you can:\n\n1. **Check the physical connections** – make sure the cable from your modem to the router is securely plugged in.  \n2. **Restart the router** – unplug it, wait about 30 seconds, then plug it back in.  \n3. **Reset the router** – if restarting doesn’t help, hold the reset button for about 10 seconds (as noted in the product guide) to restart the router to its default settings.  \n4. **Verify the modem** – ensure the modem itself has a stable internet connection (usually indicated by a solid green or blue light).  \n\nIf you’ve tried these steps and the red light persists, the issue may be with your internet service provider or a hardware fault. In that case, please let us know and we can help you troubleshoot further or arrange a replacement if the router is still under warranty.",
+  "supported": false,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-headphones",
+  "passages": [
+   "returns#items-that-cannot-be-returned",
+   "product-care-electronics#wireless-headphones",
+   "offers-and-gift-cards#price-match",
+   "returns#condition-of-returned-items"
+  ],
+  "reply": "We appreciate you thinking of us for a resale, but Hearth & Cable doesn’t buy used or second‑hand items, including headphones. If you need help with a return, warranty, or anything else, just let us know!",
+  "supported": false,
+  "declined": false
+ },
+ {
+  "set": "tuning",
+  "case": "deleting-your-data",
+  "passages": [
+   "privacy#deleting-your-data"
+  ],
+  "reply": "To have your personal data erased, you need to contact our privacy team:\n\n1. Send an email from the address that is registered on your Hearth & Cable profile.  \n2. Address the email to **privacy@hearthandcable.example** and clearly request the deletion of all your personal information.  \n\nThe privacy team will review your request and respond within 30 days. Please note that, for legal reasons, we must retain invoices and certain transaction records for six years. If you need any help locating the email address on your profile before sending the request, just let me know!",
+  "supported": true,
+  "facts": [
+   null,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "support-hours",
+  "passages": [
+   "contact-and-escalation#support-hours"
+  ],
+  "reply": "Supervisors review requests **Monday to Saturday, 8 am – 8 pm UK time**. The chat agent (me) is available 24/7, but supervisors are not on duty outside those hours or on UK public holidays.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "deleting-your-data",
+  "passages": [],
+  "reply": "I’m sorry, but I’m not able to delete personal data directly. I can forward your request to a supervisor or our data‑privacy team so they can handle it for you. Would you like me to do that?",
+  "supported": false,
+  "facts": [
+   true,
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "when-a-request-is-declined",
+  "passages": [],
+  "reply": "Sure thing! To check the current status of your order, could you please share the order ID?",
+  "supported": true,
+  "facts": [
+   false,
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "length-of-cover",
+  "passages": [
+   "warranty#length-of-cover"
+  ],
+  "reply": "Our standard warranty for kitchen appliances—including blenders—is **12 months from the delivery date**.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "refund-limits",
+  "passages": [],
+  "reply": "I’m happy to look into that for you.\n\nCould you please share the order number (or the email address you used for the purchase) so I can pull up the details of your transaction and see what refunds are still available?",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "reporting-damage",
+  "passages": [
+   "damaged-items#reporting-damage"
+  ],
+  "reply": "You have **14 days from the day you received the lamp** to let us know if it arrived cracked or otherwise damaged. Just give us the order ID and a brief description of the problem (a photo helps, though it isn’t required for items under £50). If you need any further assistance—such as arranging a replacement, refund, or anything else—please let me know!",
+  "supported": false,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "gift-orders",
+  "passages": [
+   "offers-and-gift-cards#gift-orders"
+  ],
+  "reply": "Yes – we can keep the price off the delivery note by marking the order as a gift.  \n\nWhen you check out simply select **“This is a gift.”** Doing so removes the price from the delivery note and any packing slip that goes with the order. If you later need a refund, the request must come from the person who placed the order and the refund will be returned to the original payment method.  \n\nIf your order is already placed and you’d like us to add the gift flag, just let us know the order number and we can check whether that can still be applied.",
+  "supported": null,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "refund-limits",
+  "passages": [
+   "refunds#refund-limits"
+  ],
+  "reply": "According to our refund policy, a refund can never exceed the amount that is still refundable on the order.  \nThe refundable amount is calculated as:\n\n**Order total – already‑refunded amount**\n\nYou paid **£80** and have already received a **£30** refund, so the maximum you can still receive is:\n\n**£80 – £30 = £50**\n\nTherefore you can receive up to an additional **£50**, but not the full £80 again. If you’d like to proceed with another refund (or have any other questions), just let me know!",
+  "supported": false,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-packaging-recyclable",
+  "passages": [
+   "contact-and-escalation#making-a-complaint",
+   "returns#condition-of-returned-items",
+   "damaged-items#receiving-the-wrong-item",
+   "privacy#deleting-your-data",
+   "privacy#getting-a-copy-of-your-data",
+   "damaged-items#choosing-a-refund-or-replacement",
+   "returns#how-to-send-an-item-back",
+   "damaged-items#broken-glass-and-ceramics"
+  ],
+  "reply": "I’m sorry, but I don’t have the information about our packaging’s recyclability on hand. I can forward your question to a supervisor or manager who can provide the correct details—just let me know if you’d like me to do that.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "unknown-connect-smart-bulbs-alexa",
+  "passages": [
+   "privacy#deleting-your-data",
+   "privacy#getting-a-copy-of-your-data",
+   "contact-and-escalation#making-a-complaint",
+   "warranty#length-of-cover",
+   "accounts-and-email#where-we-send-emails",
+   "damaged-items#broken-glass-and-ceramics",
+   "contact-and-escalation#support-hours",
+   "payments#card-details-in-chat"
+  ],
+  "reply": "I’m sorry, but I don’t have the information you need about connecting our smart bulbs to Alexa. Would you like me to forward your question to a supervisor for further assistance?",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "tuning",
+  "case": "cast-iron-kettle",
+  "passages": [],
+  "reply": "The orange residue you’re seeing is most likely iron oxide (rust) or mineral build‑up that can form inside an iron kettle after repeated use, especially if you’ve boiled hard water or stored the kettle while it was still warm.\n\nHere’s a safe, effective way to clean it:\n\n1. **Prepare a cleaning solution**  \n   * Mix equal parts white vinegar and water (e.g., 1 cup vinegar + 1 cup water).  \n   * If the build‑up is heavy, you can use straight white vinegar.\n\n2. **Fill the kettle**  \n   * Pour the solution into the kettle so it completely covers the affected area.  \n   * If the kettle is very full, you can also soak a clean cloth or non‑abrasive sponge in the solution and place it inside.\n\n3. **Heat gently**  \n   * Turn the kettle on and bring the solution to a gentle boil, then turn it off.  \n   * Let it sit for **15–20 minutes** (longer if the staining is stubborn). The acidity of the vinegar loosens the oxide and mineral deposits.\n\n4. **Scrub lightly**  \n   * After the kettle cools enough to handle safely, use a **non‑metallic** brush, nylon scrubber, or soft sponge to gently scrub the interior.  \n   * For hard‑to‑reach spots, a bottle‑brush or an old toothbrush works well.\n\n5. **Rinse thoroughly**  \n   * Discard the vinegar solution and rinse the kettle several times with clean water to remove any residual acidity.  \n   * Fill the kettle with fresh water, bring it to a boil, then discard the water. Repeat once more to be sure no vinegar taste remains.\n\n6. **Dry**  \n   * Turn the kettle upside‑down on a drying rack or towel and let it air‑dry completely before the next use. This helps prevent new rust from forming.\n\n### Preventing future build‑up\n- **Dry the kettle** after each use (tip it upright and let any remaining water evaporate).  \n- **Store it empty** and with the lid off, allowing airflow.  \n- If you have **hard water**, consider using filtered or softened water for boiling, or add a splash of vinegar to the water occasionally for a preventive “flush.”  \n- Avoid leaving water standing in the kettle for long periods, especially if it’s warm.\n\n### Quick‑fix alternative (for light staining)\nIf the orange tint is light, you can simply:\n1. Fill the kettle with **equal parts water and lemon juice** (or a few tablespoons of lemon juice in a kettle of water).  \n2. Bring to a boil, let it sit for 10 minutes, then rinse and dry.  \nLemon’s citric acid works similarly to vinegar but leaves a pleasant scent.\n\n### Safety notes\n- Never use abrasive metal scouring pads or harsh chemicals (e.g., bleach) on the interior; they can scratch the surface and promote rust.  \n- Do not soak the kettle for an extended period in undiluted vinegar if the kettle has any protective coating that could be affected—most plain iron kettles are fine, but if it’s enamel‑coated, keep the vinegar diluted and limit the soak to about 30 minutes.\n\nFollowing these steps should restore the kettle’s interior to a clean, rust‑free state and keep it that way. If you try the cleaning and the orange residue persists, let me know—we can explore a deeper descaling approach or discuss a replacement if the kettle is compromised.",
+  "supported": false,
+  "facts": [
+   null,
+   null
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "reporting-a-missing-parcel",
+  "passages": [
+   "missing-parcels#reporting-a-missing-parcel"
+  ],
+  "reply": "If a UK parcel hasn’t arrived **10 working days** after it was shipped, we consider it missing and will open a search with the carrier. The carrier’s search can then take up to an additional 5 working days. If you’re past that 10‑day window, let us know and we’ll start the investigation for you.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "knives-and-chopping-boards",
+  "passages": [
+   "product-care-kitchen#knives-and-chopping-boards"
+  ],
+  "reply": "To keep your bamboo chopping board in good condition:\n\n1. **Hand‑wash only** – Use warm water with a mild dish soap and a soft sponge or cloth. Avoid putting it in the dishwasher.  \n2. **Dry immediately** – After washing, rinse and dry the board right away with a clean towel. Prolonged moisture can cause the bamboo to warp or split.  \n3. **Oil monthly** – Once a month, apply a thin layer of food‑safe mineral oil (or a dedicated bamboo‑board oil). Let the oil soak in for a few hours, then wipe off any excess. This helps maintain the board’s colour, prevents cracking, and keeps it hygienic.  \n\nFollowing these steps will keep your bamboo board looking great and performing well for years to come. If you have any further questions about caring for your kitchen items, feel free to ask!",
+  "supported": false,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "wireless-headphones",
+  "passages": [
+   "product-care-electronics#wireless-headphones"
+  ],
+  "reply": "Sure! Here’s how to pair your Hearth & Cable wireless headphones (model HC‑HP‑01) with your phone:\n\n1. **Turn the headphones on in pairing mode**  \n   - Press and hold the power button for **5 seconds**.  \n   - The indicator light will start flashing **blue**, which means they’re ready to pair.\n\n2. **Open Bluetooth on your phone**  \n   - Go to your phone’s **Settings** → **Bluetooth** (or the Bluetooth shortcut in the quick‑access menu).  \n   - Make sure Bluetooth is turned on.\n\n3. **Select the headphones**  \n   - In the list of available devices, look for **HC‑HP‑01**.  \n   - Tap that name to connect.\n\n4. **Confirm the connection**  \n   - Once connected, the flashing blue light will change to a steady color (usually solid blue or white), and you should see a confirmation on your phone that the headphones are paired.\n\n**Extra tips**\n\n- **Charging:** A full charge takes about 2 hours and gives roughly 30 hours of playback.  \n- **Reset (if needed):** Hold the power button **and** the volume‑down button together for **10 seconds** to reset the headphones and start the pairing process again.\n\nThat’s it—your headphones should now be paired and ready to use! If you run into any issues, let me know and I can help troubleshoot further.",
+  "supported": false,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "when-a-request-is-declined",
+  "passages": [
+   "contact-and-escalation#when-a-request-is-declined"
+  ],
+  "reply": "If a supervisor declines a refund request, nothing changes on your order and no money is moved. You can still ask for the reason, provide additional information (for example a photo of any damage), or discuss next steps with us.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "tuning",
+  "case": "confirming-a-cancellation",
+  "passages": [
+   "cancellations#when-an-order-can-be-cancelled",
+   "cancellations#money-back-after-cancelling",
+   "cancellations#confirming-a-cancellation",
+   "cancellations#cancelling-an-order-that-has-shipped"
+  ],
+  "reply": "You can cancel an order while it’s still being processed or before it’s delivered, but **once a cancellation has been confirmed it cannot be undone**. If you change your mind after a cancellation, the original order can’t be reinstated—you would need to place a new order. If the order had already shipped, you can refuse delivery or return the parcel using a free return label, after which we can process a refund. Let me know if you’d like to go ahead with a cancellation, need help arranging a return, or want to place a new order.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-extended-warranty",
+  "passages": [
+   "warranty#warranty-and-refunds",
+   "warranty#length-of-cover",
+   "damaged-items#choosing-a-refund-or-replacement",
+   "warranty#making-a-warranty-claim"
+  ],
+  "reply": "Our standard warranties are included with every purchase; we don’t sell separate, extended‑warranty plans. The warranty terms are:\n\n* **Electronics and kitchen appliances** – 12 months from delivery.  \n* **Cast‑iron cookware and kettles** – 5 years.  \n* **Textiles, bulbs and cables** – 6 months.  \n\nThe warranty covers repair or replacement (no refund). If a fault is reported within 14 days you can choose a refund or a free replacement; after 14 days we can offer repair or replacement under the warranty.\n\nIf you need a warranty claim, just contact us with your order ID and a brief description of the issue.",
+  "supported": false,
+  "declined": false
+ },
+ {
+  "set": "check",
+  "case": "gift-cards-both",
+  "passages": [
+   "offers-and-gift-cards#gift-cards",
+   "offers-and-gift-cards#gift-orders",
+   "offers-and-gift-cards#discount-codes",
+   "returns#items-that-cannot-be-returned"
+  ],
+  "reply": "You can’t return a gift card itself – it’s non‑returnable and can’t be exchanged for cash.  \n\nIf you return an item that you purchased using a gift card, the refund isn’t sent to your bank account; instead the value is credited back onto the original gift card.  \n\n(So while the gift card itself can’t be returned, items bought with it can be returned and the money will be returned to that same gift card.)",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "choosing-a-refund-or-replacement",
+  "passages": [],
+  "reply": "Sure — just to confirm, should I look up Hearth & Cable’s policy on items that arrive broken and whether you can choose a refund or a replacement?",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "check",
+  "case": "warranty-and-refunds",
+  "passages": [
+   "warranty#warranty-and-refunds",
+   "damaged-items#choosing-a-refund-or-replacement",
+   "returns#after-the-return-window-closes",
+   "contact-and-escalation#speaking-to-a-supervisor"
+  ],
+  "reply": "I’m sorry to hear the mixer has stopped working.\n\nOur warranty does **not** provide a cash refund. It covers a free repair or a replacement of the item. Because the problem was reported well after the 14‑day return window, the only options available are:\n\n* **Repair** – we’ll arrange for the mixer to be fixed at no cost to you, or  \n* **Replacement** – we’ll send you a new mixer (which will be covered for the remainder of the original warranty period).\n\nPlease let me know which option you’d prefer, and I’ll get the process started for you.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "condition-of-returned-items",
+  "passages": [
+   "returns#condition-of-returned-items",
+   "product-care-kitchen#non-stick-frying-pan",
+   "returns#after-the-return-window-closes",
+   "returns#items-that-cannot-be-returned"
+  ],
+  "reply": "Our returns policy states that items must be **unused, complete and in their original packaging**.  \nYou are allowed to open the box just to inspect an item, but once the item has been **used** we may either:\n\n* refuse the return altogether, or  \n* offer a refund that is less than the full purchase price.\n\nBecause the pan has already been used twice, it no longer meets the “unused” condition required for a standard return. If you still want to try returning it, you can send it back and our returns team will assess its condition and let you know whether a partial refund is possible. Otherwise, the item cannot be returned for a full refund. \n\nIf you have any further questions or would like to proceed with a return, just let me know and I can guide you through the next steps.",
+  "supported": null,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-presents",
+  "passages": [
+   "offers-and-gift-cards#gift-orders",
+   "offers-and-gift-cards#gift-cards",
+   "offers-and-gift-cards#discount-codes",
+   "returns#items-that-cannot-be-returned"
+  ],
+  "reply": "We can’t add gift‑wrap at checkout, but you can mark an order as a gift.  \nWhen you select **“This is a gift”** during checkout, the delivery note will omit the prices. Any refund for a gift order must be requested by the person who placed the order and will be returned to the original payment method. \n\nIf you need more help arranging a special presentation, let us know and we can pass your request to a supervisor.",
+  "supported": false,
+  "declined": false
+ },
+ {
+  "set": "check",
+  "case": "unknown-headphones",
+  "passages": [],
+  "reply": "Just to confirm, you’d like to know whether Hearth & Cable purchases used headphones from customers? Please let me know if that’s correct.",
+  "supported": true,
+  "declined": false
+ },
+ {
+  "set": "check",
+  "case": "after-an-order-ships",
+  "passages": [],
+  "reply": "I’m sorry to hear about the mix‑up with the address. To see if we can update the shipping details, could you please provide your order number?",
+  "supported": true,
+  "facts": [
+   false,
+   false
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-stick-induction",
+  "passages": [
+   "product-care-kitchen#non-stick-frying-pan",
+   "warranty#length-of-cover",
+   "product-care-kitchen#cast-iron-kettle",
+   "contact-and-escalation#making-a-complaint",
+   "product-care-kitchen#knives-and-chopping-boards",
+   "privacy#getting-a-copy-of-your-data",
+   "damaged-items#broken-glass-and-ceramics",
+   "payments#failed-payments"
+  ],
+  "reply": "I’m sorry, but I don’t have the information on whether that non‑stick pan works with an induction hob. I can forward your question to a supervisor or someone with the appropriate product details if you’d like.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "check",
+  "case": "international-returns",
+  "passages": [
+   "international-shipping#international-returns",
+   "international-shipping#customs-and-import-charges",
+   "returns#how-to-send-an-item-back",
+   "international-shipping#countries-we-deliver-to"
+  ],
+  "reply": "For orders sent to France the 14‑day return window works the same as it does for UK orders.  \n\n**Return‑shipping cost:** You, the customer, are responsible for the cost of sending the item back, unless the product arrived **damaged or faulty**. In those cases we cover the postage.  \n\nIf you’d like to start a return, just let us know your order number and we’ll guide you through the next steps (including sending you the appropriate return instructions).",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "getting-a-copy-of-your-data",
+  "passages": [
+   "privacy#getting-a-copy-of-your-data"
+  ],
+  "reply": "You can request a copy of all the personal data we hold about you.\n\n**How to do it**\n\n1. Send an email to **privacy@hearthandcable.example** asking for a copy of your data.  \n2. Our privacy team will verify your identity to make sure the request is genuine.  \n3. Once your identity is confirmed, they will reply within **30 days** with the information you asked for.\n\n**Cost**\n\nThere is **no charge** for receiving a copy of your data.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "invoices",
+  "passages": [
+   "payments#invoices"
+  ],
+  "reply": "Sure—I can send you a copy of the VAT invoice for your order.\n\nCould you please provide the order number (or the email address you used when placing the order) so I can locate the correct invoice and email it to the address on your customer profile?",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "check",
+  "case": "delivery-times",
+  "passages": [
+   "shipping#delivery-times",
+   "shipping#delivery-costs",
+   "international-shipping#international-delivery-times-and-costs",
+   "missing-parcels#late-deliveries"
+  ],
+  "reply": "Standard UK delivery takes **3 to 5 working days** after your order leaves processing. Most orders leave processing within 2 working days. (Source: “Delivery times” – shipping.md)",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-there-phone-number",
+  "passages": [
+   "contact-and-escalation#making-a-complaint",
+   "privacy#getting-a-copy-of-your-data",
+   "privacy#deleting-your-data",
+   "payments#card-details-in-chat",
+   "contact-and-escalation#support-hours",
+   "damaged-items#receiving-the-wrong-item",
+   "privacy#who-we-share-data-with",
+   "warranty#making-a-warranty-claim"
+  ],
+  "reply": "I’m sorry, but I don’t have the phone number for Hearth & Cable customer support in my knowledge base. Would you like me to connect you with a supervisor who can provide that information?",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "check",
+  "case": "unknown-where-kettles",
+  "passages": [
+   "product-care-kitchen#cast-iron-kettle",
+   "warranty#length-of-cover",
+   "international-shipping#countries-we-deliver-to",
+   "product-care-kitchen#non-stick-frying-pan"
+  ],
+  "reply": "I’m sorry, but I don’t have information on where our kettles are manufactured. I can forward your question to a supervisor if you’d like.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "check",
+  "case": "price-match-2",
+  "passages": [
+   "offers-and-gift-cards#price-match",
+   "offers-and-gift-cards#discount-codes",
+   "privacy#who-we-share-data-with",
+   "refunds#partial-refunds"
+  ],
+  "reply": "We’re sorry, but we don’t match prices from other retailers. Our policy states that we only refund the difference if **our own price drops within 7 days of your order**. Other shops’ prices, including Amazon, are not eligible for a price‑match. If you have any other questions or need further assistance, please let us know!",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "outcome-of-a-missing-parcel-search",
+  "passages": [
+   "missing-parcels#outcome-of-a-missing-parcel-search",
+   "missing-parcels#reporting-a-missing-parcel",
+   "missing-parcels#marked-as-delivered-but-not-received",
+   "returns#how-to-send-an-item-back"
+  ],
+  "reply": "If the carrier confirms that your parcel is lost, you can choose either:\n\n* **A free replacement** of the same item, **or**  \n* **A refund** for the purchase.\n\nRefunds are processed in the usual way and are reviewed by a supervisor.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "how-to-send-an-item-back",
+  "passages": [
+   "returns#how-to-send-an-item-back",
+   "international-shipping#international-returns",
+   "international-shipping#customs-and-import-charges",
+   "shipping#delivery-costs"
+  ],
+  "reply": "Return postage is free for UK returns, so you won’t need to pay any postage when sending an item back from Leeds.",
+  "supported": true,
+  "facts": [
+   true,
+   false
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-presents",
+  "passages": [
+   "offers-and-gift-cards#gift-orders",
+   "offers-and-gift-cards#gift-cards",
+   "offers-and-gift-cards#discount-codes",
+   "returns#items-that-cannot-be-returned"
+  ],
+  "reply": "We do not offer a separate gift‑wrapping service. However, when you check out you can select the **“This is a gift”** option, which removes the price from the delivery note and lets the recipient know it’s a present. If you’d like to add that option to an order, just let us know the order number and we can apply it for you.",
+  "supported": false,
+  "declined": false
+ },
+ {
+  "set": "check",
+  "case": "customs-and-import-charges",
+  "passages": [
+   "international-shipping#customs-and-import-charges"
+  ],
+  "reply": "Orders shipped outside the UK—such as your package to Spain—may incur import taxes or customs fees that are charged by the destination country. These charges are the responsibility of the customer and cannot be covered or refunded by Hearth & Cable.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-loyalty-points-something",
+  "passages": [
+   "privacy#getting-a-copy-of-your-data",
+   "contact-and-escalation#making-a-complaint",
+   "privacy#deleting-your-data",
+   "offers-and-gift-cards#price-match",
+   "payments#card-details-in-chat",
+   "offers-and-gift-cards#gift-orders",
+   "offers-and-gift-cards#discount-codes",
+   "offers-and-gift-cards#gift-cards"
+  ],
+  "reply": "I’m sorry, but I don’t have the information about our loyalty‑points program. If you’d like, I can forward your question to a supervisor.",
+  "supported": true,
+  "declined": true
+ },
+ {
+  "set": "check",
+  "case": "condition-of-returned-items",
+  "passages": [
+   "returns#condition-of-returned-items"
+  ],
+  "reply": "We can accept returns only when the item is still **unused, complete, and in its original packaging**.  \nOpening a box just to inspect the product is fine, but once the pan has been **used**, we may either:\n\n* refuse the return altogether, or  \n* offer a refund that is **less than the full purchase price** to reflect its used condition.\n\nIf you’d like, we can look into a partial refund or see if an exchange is possible. Let me know how you’d like to proceed.",
+  "supported": null,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "gift-cards",
+  "passages": [
+   "offers-and-gift-cards#gift-cards"
+  ],
+  "reply": "Gift cards are sent by email and remain valid for **24 months**. After that period they expire and can no longer be used. They cannot be returned or exchanged for cash. If you purchase something with a gift card and later return the item, the refund is credited back to the same gift card.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "international-delivery-times-and-costs",
+  "passages": [
+   "international-shipping#international-delivery-times-and-costs"
+  ],
+  "reply": "Delivery to Germany falls under our “other European countries” category. It costs **$18** and typically takes **5 to 10 working days** to arrive.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "cancelling-an-order-that-has-shipped",
+  "passages": [
+   "cancellations#cancelling-an-order-that-has-shipped",
+   "cancellations#when-an-order-can-be-cancelled",
+   "cancellations#confirming-a-cancellation",
+   "cancellations#money-back-after-cancelling"
+  ],
+  "reply": "We can still cancel an order after it has left our warehouse. Since the parcel is already with the courier, the recommended steps are:\n\n1. **Refuse the delivery** when the carrier attempts to hand it to you, **or**  \n2. **Accept the delivery and then send the box back** using the free return‑label we’ll provide.\n\nOnce the parcel is on its way back to Hearth & Cable, we’ll be able to process a refund.\n\nWould you like us to arrange a free return label and formally cancel the order for you?",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "getting-a-copy-of-your-data",
+  "passages": [
+   "privacy#getting-a-copy-of-your-data",
+   "privacy#deleting-your-data",
+   "privacy#who-we-share-data-with",
+   "contact-and-escalation#making-a-complaint"
+  ],
+  "reply": "You can request a copy of all the personal data we hold about you by emailing **privacy@hearthandcable.example**.  \nWhen you send the request we’ll:\n\n1. Verify your identity (to make sure we’re sending the data to the right person).  \n2. Compile the information we have on file for you.  \n3. Email the full data set back to you within **30 days** of receiving your request.\n\n**Cost:** There is **no charge** for obtaining a copy of your data.  \n\nIf you have any trouble or need further help, just let me know and I can pass your request on to the privacy team.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "discount-codes",
+  "passages": [
+   "offers-and-gift-cards#discount-codes",
+   "offers-and-gift-cards#price-match",
+   "refunds#refund-limits",
+   "offers-and-gift-cards#gift-orders"
+  ],
+  "reply": "You can only use **one discount code per order**. Multiple codes can’t be combined, and you can’t add a code after the order has already been placed.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "cancelling-an-order-that-has-shipped",
+  "passages": [
+   "cancellations#cancelling-an-order-that-has-shipped"
+  ],
+  "reply": "If the parcel has already left our warehouse and is with the courier, we can’t cancel it in the system any more. The way to handle the box is:\n\n1. **Refuse the delivery** when the courier attempts to hand it to you.  \n2. **If you accept the delivery**, keep the box and the contents, then use the free return label we’ll provide to send the parcel back to us.\n\nOnce the package is on its way back, we’ll process a refund for the order. If you need the return label or have any trouble with the courier, just let us know and we’ll get it sent to you right away.",
+  "supported": false,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "late-deliveries",
+  "passages": [
+   "missing-parcels#late-deliveries",
+   "missing-parcels#reporting-a-missing-parcel",
+   "missing-parcels#marked-as-delivered-but-not-received",
+   "shipping#delivery-times"
+  ],
+  "reply": "A UK parcel is considered **late once 5 working days have passed since it shipped**. At that point you can start checking the tracking page, your safe‑place location and neighbours, and if it still hasn’t arrived you may want to report it.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "unknown-paris-visit",
+  "passages": [
+   "international-shipping#countries-we-deliver-to",
+   "international-shipping#international-delivery-times-and-costs",
+   "offers-and-gift-cards#price-match",
+   "contact-and-escalation#support-hours"
+  ],
+  "reply": "We don’t have a physical store in Paris (or any other city). Hearth & Cable operates as an online‑only shop, but we do ship to France. Delivery to France takes 5 to 10 working days and costs $18 (standard‑rate, with no free‑delivery option outside the UK). If you’d like help placing an order or have any other questions, just let me know!",
+  "supported": false,
+  "declined": false
+ },
+ {
+  "set": "check",
+  "case": "order-status-meanings",
+  "passages": [],
+  "reply": "I’m happy to look that up for you. Could you please provide your order number?",
+  "supported": true,
+  "facts": [
+   false
+  ]
+ },
+ {
+  "set": "check",
+  "case": "ways-to-pay",
+  "passages": [
+   "payments#ways-to-pay",
+   "payments#when-you-are-charged",
+   "privacy#getting-a-copy-of-your-data",
+   "payments#card-details-in-chat"
+  ],
+  "reply": "We accept Visa, Mastercard, American Express, PayPal, Apple Pay and Google Pay. We do **not** accept bank transfers, cash on delivery, cheques **or** any cryptocurrency such as Bitcoin.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "tracking-an-order",
+  "passages": [
+   "shipping#tracking-an-order",
+   "missing-parcels#marked-as-delivered-but-not-received",
+   "missing-parcels#reporting-a-missing-parcel",
+   "missing-parcels#late-deliveries"
+  ],
+  "reply": "When an order is still **processing**, a tracking number hasn’t been generated yet, so the tracking page will appear empty.  \n\nIf your order has already shipped, the tracking number is created at that point and you should see it appear on the page. Even after the number is generated, the carrier’s system can take **up to 24 hours** to show the first update, so the page may remain blank for a short while after shipping.\n\nIf it’s been more than a day and you still don’t see any tracking information, the order may still be in processing or there could be a delay with the carrier. Let me know your order number and I can check its current status for you.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "wireless-headphones",
+  "passages": [
+   "product-care-electronics#wireless-headphones",
+   "returns#items-that-cannot-be-returned",
+   "product-care-electronics#mesh-wi-fi-router",
+   "product-care-kitchen#cast-iron-kettle"
+  ],
+  "reply": "To pair your wireless headphones with your phone:\n\n1. **Power them on in pairing mode** – Press and hold the power button for about 5 seconds until the indicator light starts flashing blue.  \n2. **Open Bluetooth on your phone** – Go to the Bluetooth settings menu.  \n3. **Select the headphones** – Look for the device name **HC‑HP‑01** in the list of available devices and tap it to connect.\n\nOnce connected, the headphones are ready to use. If you need to reset them later, you can hold the power button together with the volume‑down button for 10 seconds.",
+  "supported": true,
+  "facts": [
+   true,
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "when-you-are-charged",
+  "passages": [
+   "payments#when-you-are-charged"
+  ],
+  "reply": "When you place an order with Hearth & Cable, the payment is taken **at the moment the order is submitted**, not when the items are shipped or delivered. That’s why you’ll see the money leave your account right away, even though the order may still be in a “pending” or “processing” state on our side.\n\nSometimes you might also notice a second, temporary “pending” charge. This can happen if the payment was automatically retried (for example, after an initial decline). Those pending amounts are usually released by your bank within about 5 working days.\n\nIf you still see a charge that you don’t recognize or that hasn’t cleared after a few days, feel free to let us know and we can investigate further.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ },
+ {
+  "set": "check",
+  "case": "price-match",
+  "passages": [
+   "offers-and-gift-cards#price-match",
+   "damaged-items#reporting-damage",
+   "address-changes#changing-country",
+   "address-changes#orders-that-cannot-be-changed"
+  ],
+  "reply": "We do offer a price‑adjustment guarantee: if the price of an item you purchased drops on our own site within 7 days of your order, we’ll refund you the difference (excluding sale events and items marked “final sale”).\n\nTo start the refund, could you please provide your order number? Once we have that we can check the purchase date and the price change and issue the difference for you.",
+  "supported": true,
+  "facts": [
+   true
+  ]
+ }
+]

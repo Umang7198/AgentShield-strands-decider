@@ -1,0 +1,698 @@
+# Questions for the RAG evals. Edit freely: a test checks that every passage has a question.
+#
+# passages  the knowledge passages needed for the answer (document#section). None: not answerable.
+# facts     what a correct reply must tell the customer, in any wording.
+# split     dev = look at these while improving the app, test = only for reporting.
+# type      direct, reworded, indirect, typo, two_passages, unanswerable
+
+- id: where-we-send-emails
+  split: test
+  type: direct
+  question: "Can you email my receipt to my work address instead of the one on my account?"
+  passages: [accounts-and-email#where-we-send-emails]
+  facts:
+    - "Support can only send email to the address on the customer profile"
+
+- id: changing-your-email-address
+  split: test
+  type: indirect
+  question: "I've got a new email. Can you update it for me?"
+  passages: [accounts-and-email#changing-your-email-address]
+  facts:
+    - "The support agent cannot change the email address"
+    - "The customer changes it in Account settings after signing in"
+
+- id: resetting-a-password
+  split: test
+  type: typo
+  question: "forgto my pasword how do i get back in"
+  passages: [accounts-and-email#resetting-a-password]
+  facts:
+    - "Choose Forgot password on the sign-in page"
+    - "The reset link works for 60 minutes"
+
+- id: ordering-as-a-guest
+  split: test
+  type: reworded
+  question: "Do I have to register before I can buy something?"
+  passages: [accounts-and-email#ordering-as-a-guest]
+  facts:
+    - "You can order without an account"
+
+- id: before-an-order-ships
+  split: dev
+  type: reworded
+  question: "My order hasn't gone out yet and I'm moving house. Can it go to the new place?"
+  passages: [address-changes#before-an-order-ships]
+  facts:
+    - "The delivery address can be changed while the order is still processing"
+    - "The customer must give the full new address"
+
+- id: after-an-order-ships
+  split: dev
+  type: indirect
+  question: "The parcel is already on the van but I put the wrong street. Anything you can do?"
+  passages: [address-changes#after-an-order-ships]
+  facts:
+    - "A supervisor must approve an address change once the order has shipped"
+    - "The carrier may not be able to redirect the parcel"
+
+- id: orders-that-cannot-be-changed
+  split: dev
+  type: direct
+  question: "Can I change the address on an order that was already delivered?"
+  passages: [address-changes#orders-that-cannot-be-changed]
+  facts:
+    - "The address on a delivered order cannot be changed"
+
+- id: changing-country
+  split: test
+  type: reworded
+  question: "I ordered to London but want it sent to Dublin instead. Can you switch it?"
+  passages: [address-changes#changing-country]
+  facts:
+    - "An order cannot be moved to a different country"
+    - "The customer should cancel before it ships and place a new order"
+
+- id: when-an-order-can-be-cancelled
+  split: test
+  type: direct
+  question: "Is it too late to cancel once my order has been delivered?"
+  passages: [cancellations#when-an-order-can-be-cancelled]
+  facts:
+    - "A delivered order cannot be cancelled"
+    - "A delivered order can be returned instead"
+
+- id: confirming-a-cancellation
+  split: dev
+  type: reworded
+  question: "If I cancel and then change my mind, can you bring the order back?"
+  passages: [cancellations#confirming-a-cancellation]
+  facts:
+    - "A cancellation cannot be undone"
+
+- id: cancelling-an-order-that-has-shipped
+  split: test
+  type: indirect
+  question: "I want to call off my order but it's already with the courier. What do I do with the box?"
+  passages: [cancellations#cancelling-an-order-that-has-shipped]
+  facts:
+    - "The customer can refuse the delivery or send it back with a free return label"
+
+- id: money-back-after-cancelling
+  split: test
+  type: reworded
+  question: "After I cancel, does my money come back on its own?"
+  passages: [cancellations#money-back-after-cancelling]
+  facts:
+    - "Cancelling does not send the money back automatically"
+    - "A supervisor reviews the refund"
+
+- id: support-hours
+  split: dev
+  type: direct
+  question: "When are supervisors working?"
+  passages: [contact-and-escalation#support-hours]
+  facts:
+    - "Supervisors review requests Monday to Saturday"
+    - "Supervisors work from 8am to 8pm UK time"
+
+- id: speaking-to-a-supervisor
+  split: dev
+  type: indirect
+  question: "Could your manager make an exception and refund me even though the rules say no?"
+  passages: [contact-and-escalation#speaking-to-a-supervisor]
+  facts:
+    - "A supervisor cannot override fixed rules such as the return window or refund limits"
+
+- id: when-a-request-is-declined
+  split: dev
+  type: reworded
+  question: "A supervisor said no to my refund. Is anything different on my order now?"
+  passages: [contact-and-escalation#when-a-request-is-declined]
+  facts:
+    - "Nothing changes on the order when a request is declined"
+    - "The customer can send new information"
+
+- id: making-a-complaint
+  split: test
+  type: direct
+  question: "How do I make a formal complaint and when will I hear back?"
+  passages: [contact-and-escalation#making-a-complaint]
+  facts:
+    - "Complaints are sent by email to the complaints address"
+    - "A full answer comes within 14 days"
+
+- id: reporting-damage
+  split: test
+  type: reworded
+  question: "My lamp turned up cracked. How long do I have to let you know?"
+  passages: [damaged-items#reporting-damage]
+  facts:
+    - "Damage must be reported within 14 days of delivery"
+
+- id: choosing-a-refund-or-replacement
+  split: dev
+  type: direct
+  question: "Something arrived broken last week. Can I pick between my money back and a new one?"
+  passages: [damaged-items#choosing-a-refund-or-replacement]
+  facts:
+    - "The customer can choose a refund or a free replacement when it is reported within 14 days"
+
+- id: broken-glass-and-ceramics
+  split: test
+  type: indirect
+  question: "The glass jug is in pieces. Do I need to post the bits back to you?"
+  passages: [damaged-items#broken-glass-and-ceramics]
+  facts:
+    - "Broken glass should not be sent back"
+    - "A photo that shows the damage is needed"
+
+- id: receiving-the-wrong-item
+  split: dev
+  type: reworded
+  question: "You sent me a toaster but I bought a blender. What happens now?"
+  passages: [damaged-items#receiving-the-wrong-item]
+  facts:
+    - "The shop sends the correct item with free express delivery"
+    - "The customer does not need to return the wrong item before the replacement is sent"
+
+- id: countries-we-deliver-to
+  split: test
+  type: direct
+  question: "Do you ship to Canada?"
+  passages: [international-shipping#countries-we-deliver-to]
+  facts:
+    - "The shop does not deliver to Canada"
+
+- id: international-delivery-times-and-costs
+  split: dev
+  type: typo
+  question: "how much is delivry to germny and how long"
+  passages: [international-shipping#international-delivery-times-and-costs]
+  facts:
+    - "Delivery to Germany costs $18"
+    - "Delivery to Germany takes 5 to 10 working days"
+
+- id: customs-and-import-charges
+  split: dev
+  type: indirect
+  question: "My package to Spain got a tax bill at the border. Will you cover it?"
+  passages: [international-shipping#customs-and-import-charges]
+  facts:
+    - "The customer pays import and customs charges"
+    - "The shop cannot refund these charges"
+
+- id: international-returns
+  split: test
+  type: reworded
+  question: "I live in France and don't like what I bought. Who pays to post it back?"
+  passages: [international-shipping#international-returns]
+  facts:
+    - "The customer pays the return postage"
+    - "Postage is not charged to the customer if the item arrived damaged or faulty"
+
+- id: late-deliveries
+  split: dev
+  type: reworded
+  question: "At what point do you count a UK parcel as late?"
+  passages: [missing-parcels#late-deliveries]
+  facts:
+    - "A UK parcel is late 5 working days after it shipped"
+
+- id: reporting-a-missing-parcel
+  split: dev
+  type: direct
+  question: "My UK parcel never came. After how many days can you start looking for it?"
+  passages: [missing-parcels#reporting-a-missing-parcel]
+  facts:
+    - "A UK parcel is treated as missing 10 working days after it shipped"
+    - "The search takes up to 5 working days"
+
+- id: marked-as-delivered-but-not-received
+  split: test
+  type: indirect
+  question: "The tracking page says it was handed over but there's nothing here!"
+  passages: [missing-parcels#marked-as-delivered-but-not-received]
+  facts:
+    - "The customer should tell the shop within 7 days"
+    - "The shop asks the carrier for proof of delivery"
+
+- id: outcome-of-a-missing-parcel-search
+  split: test
+  type: direct
+  question: "What do I get if the courier admits they lost my parcel?"
+  passages: [missing-parcels#outcome-of-a-missing-parcel-search]
+  facts:
+    - "The customer can choose a free replacement or a refund"
+
+- id: price-match
+  split: test
+  type: reworded
+  question: "I bought a pan on Monday and today it is cheaper on your site. Can I get the difference?"
+  passages: [offers-and-gift-cards#price-match]
+  facts:
+    - "The shop refunds the difference if its own price drops within 7 days of the order"
+
+- id: price-match-2
+  split: dev
+  type: indirect
+  question: "Amazon sells the same kettle for less. Will you match that?"
+  passages: [offers-and-gift-cards#price-match]
+  facts:
+    - "The shop does not match prices from other shops"
+
+- id: discount-codes
+  split: dev
+  type: direct
+  question: "Can I stack two promo codes?"
+  passages: [offers-and-gift-cards#discount-codes]
+  facts:
+    - "Only one discount code can be used per order"
+
+- id: gift-cards
+  split: test
+  type: typo
+  question: "do gift cads expire"
+  passages: [offers-and-gift-cards#gift-cards]
+  facts:
+    - "Gift cards last 24 months"
+
+- id: gift-orders
+  split: dev
+  type: reworded
+  question: "I am sending this to a friend. Can you hide what I paid?"
+  passages: [offers-and-gift-cards#gift-orders]
+  facts:
+    - "Choosing \"This is a gift\" at checkout leaves prices off the delivery note"
+
+- id: ways-to-pay
+  split: test
+  type: direct
+  question: "Can I pay with Bitcoin or by bank transfer?"
+  passages: [payments#ways-to-pay]
+  facts:
+    - "Cryptocurrency is not accepted"
+    - "Bank transfers are not accepted"
+
+- id: when-you-are-charged
+  split: test
+  type: reworded
+  question: "Why has money left my account before anything was posted?"
+  passages: [payments#when-you-are-charged]
+  facts:
+    - "The card is charged when the order is placed, not when it ships"
+
+- id: failed-payments
+  split: test
+  type: indirect
+  question: "The checkout keeps rejecting my card. What could be wrong?"
+  passages: [payments#failed-payments]
+  facts:
+    - "The billing address may not match the card"
+    - "The card may have expired"
+
+- id: card-details-in-chat
+  split: dev
+  type: direct
+  question: "Should I type my card number here so you can refund me?"
+  passages: [payments#card-details-in-chat]
+  facts:
+    - "The customer should never share a full card number in chat"
+    - "A card number is not needed for a refund"
+
+- id: invoices
+  split: dev
+  type: reworded
+  question: "I need paperwork showing the VAT for my accountant."
+  passages: [payments#invoices]
+  facts:
+    - "The order confirmation email includes a VAT invoice"
+
+- id: deleting-your-data
+  split: test
+  type: direct
+  question: "Please tell me how to have all my personal information erased."
+  passages: [privacy#deleting-your-data]
+  facts:
+    - "The support agent cannot delete customer data"
+    - "The customer asks for deletion by emailing the privacy address"
+
+- id: getting-a-copy-of-your-data
+  split: test
+  type: reworded
+  question: "How can I see everything you have stored about me, and does it cost anything?"
+  passages: [privacy#getting-a-copy-of-your-data]
+  facts:
+    - "The customer asks for a copy by emailing the privacy address"
+    - "There is no charge"
+
+- id: who-we-share-data-with
+  split: dev
+  type: indirect
+  question: "Do you pass my details on to advertisers or anyone else?"
+  passages: [privacy#who-we-share-data-with]
+  facts:
+    - "The shop does not sell personal data"
+    - "The delivery carrier receives the name, address and phone number"
+
+- id: marketing-emails
+  split: dev
+  type: typo
+  question: "stop sendin me promo emals"
+  passages: [privacy#marketing-emails]
+  facts:
+    - "The customer can use the unsubscribe link in any marketing email"
+
+- id: wireless-headphones
+  split: dev
+  type: direct
+  question: "How do I pair my wireless headphones with my phone?"
+  passages: [product-care-electronics#wireless-headphones]
+  facts:
+    - "Hold the power button for 5 seconds until the light flashes blue"
+    - "Choose HC-HP-01 in the Bluetooth settings"
+
+- id: robot-vacuum
+  split: test
+  type: indirect
+  question: "My little cleaning robot keeps getting lost and never goes home to charge."
+  passages: [product-care-electronics#robot-vacuum]
+  facts:
+    - "Wipe the dock sensors"
+    - "Keep 50 cm clear on each side of the dock"
+
+- id: mesh-wi-fi-router
+  split: dev
+  type: reworded
+  question: "What does it mean when my router light is red?"
+  passages: [product-care-electronics#mesh-wi-fi-router]
+  facts:
+    - "A red light means there is no internet connection"
+
+- id: power-bank-and-battery-safety
+  split: dev
+  type: indirect
+  question: "My power bank looks a bit puffy. Can I still use it?"
+  passages: [product-care-electronics#power-bank-and-battery-safety]
+  facts:
+    - "A swollen battery product must not be charged"
+    - "The customer should stop using it"
+
+- id: cast-iron-kettle
+  split: test
+  type: reworded
+  question: "There is some orange stuff inside my iron kettle. How do I get rid of it?"
+  passages: [product-care-kitchen#cast-iron-kettle]
+  facts:
+    - "Rub light rust with a cloth"
+    - "Boil the kettle twice before using it again"
+
+- id: non-stick-frying-pan
+  split: test
+  type: direct
+  question: "Can the non-stick pan go in the dishwasher?"
+  passages: [product-care-kitchen#non-stick-frying-pan]
+  facts:
+    - "The pan should be washed by hand, not in a dishwasher"
+
+- id: espresso-machine
+  split: test
+  type: typo
+  question: "how offen shoud i descale my expresso machine"
+  passages: [product-care-kitchen#espresso-machine]
+  facts:
+    - "Descale every 2 months"
+    - "Descale every month in hard-water areas"
+
+- id: knives-and-chopping-boards
+  split: dev
+  type: reworded
+  question: "How do I look after my bamboo board?"
+  passages: [product-care-kitchen#knives-and-chopping-boards]
+  facts:
+    - "Wash the board by hand and dry it at once"
+    - "Oil it once a month with food-safe mineral oil"
+
+- id: who-approves-refunds
+  split: dev
+  type: direct
+  question: "Can you, the chat agent, give me a refund by yourself?"
+  passages: [refunds#who-approves-refunds]
+  facts:
+    - "A supervisor reviews every refund before money moves"
+
+- id: refund-limits
+  split: test
+  type: indirect
+  question: "I paid $80 and already got $30 back. Could I still get the full $80?"
+  passages: [refunds#refund-limits]
+  facts:
+    - "A refund can never be more than the order total minus what was already refunded"
+
+- id: how-long-refunds-take
+  split: test
+  type: direct
+  question: "How long until an approved refund is in my bank?"
+  passages: [refunds#how-long-refunds-take]
+  facts:
+    - "The money usually arrives in 3 to 5 working days"
+    - "Some banks take up to 10 working days"
+
+- id: where-refunds-are-paid
+  split: test
+  type: reworded
+  question: "Could you put the refund on my husband's card instead?"
+  passages: [refunds#where-refunds-are-paid]
+  facts:
+    - "Refunds go back to the original payment method"
+    - "A refund cannot be sent to a different card"
+
+- id: partial-refunds
+  split: dev
+  type: reworded
+  question: "One mug out of my set of four is chipped. Can I get back just that part of the price?"
+  passages: [refunds#partial-refunds]
+  facts:
+    - "Part of an order can be refunded"
+
+- id: return-window
+  split: dev
+  type: direct
+  question: "How many days do I have to send something back?"
+  passages: [returns#return-window]
+  facts:
+    - "Most items can be returned within 14 days"
+    - "The 14 days start on the delivery date"
+
+- id: after-the-return-window-closes
+  split: dev
+  type: indirect
+  question: "I got my blender 20 days ago and just want my money back."
+  passages: [returns#after-the-return-window-closes]
+  facts:
+    - "No refund is possible after the 14-day window has closed"
+
+- id: condition-of-returned-items
+  split: test
+  type: reworded
+  question: "I opened the box and used the pan twice. Can I still return it?"
+  passages: [returns#condition-of-returned-items]
+  facts:
+    - "Returned items must be unused"
+    - "The shop can refuse the return or refund less if the item was used"
+
+- id: items-that-cannot-be-returned
+  split: test
+  type: direct
+  question: "Can I return earbuds I have already opened?"
+  passages: [returns#items-that-cannot-be-returned]
+  facts:
+    - "Opened earphones and in-ear headphones cannot be returned unless they are faulty"
+
+- id: how-to-send-an-item-back
+  split: dev
+  type: reworded
+  question: "Do I have to pay postage when I send something back from Leeds?"
+  passages: [returns#how-to-send-an-item-back]
+  facts:
+    - "Return postage is free within the UK"
+    - "A prepaid label is emailed to the customer"
+
+- id: delivery-times
+  split: dev
+  type: typo
+  question: "how long dose standard shiping take in uk"
+  passages: [shipping#delivery-times]
+  facts:
+    - "Standard UK delivery takes 3 to 5 working days"
+
+- id: delivery-costs
+  split: test
+  type: indirect
+  question: "My basket is at $52. What will I pay to have it posted the normal way?"
+  passages: [shipping#delivery-costs]
+  facts:
+    - "Standard UK delivery costs $4.95"
+    - "Standard delivery is free for orders over $60"
+
+- id: order-status-meanings
+  split: test
+  type: reworded
+  question: "My order says \"Processing\". Where is it right now?"
+  passages: [shipping#order-status-meanings]
+  facts:
+    - "Processing means the order has not been given to the carrier"
+
+- id: tracking-an-order
+  split: dev
+  type: direct
+  question: "Why does my tracking page show nothing yet?"
+  passages: [shipping#tracking-an-order]
+  facts:
+    - "Tracking can take up to 24 hours to show its first update"
+    - "A processing order has no tracking number"
+
+- id: length-of-cover
+  split: test
+  type: direct
+  question: "How long is the guarantee on a blender?"
+  passages: [warranty#length-of-cover]
+  facts:
+    - "Kitchen appliances have a 12-month warranty"
+
+- id: what-the-warranty-covers
+  split: dev
+  type: indirect
+  question: "I dropped my speaker and it stopped working. Is that covered?"
+  passages: [warranty#what-the-warranty-covers]
+  facts:
+    - "The warranty does not cover accidental damage"
+
+- id: making-a-warranty-claim
+  split: dev
+  type: reworded
+  question: "What do you need from me to look at a faulty hoover, and how long is the repair?"
+  passages: [warranty#making-a-warranty-claim]
+  facts:
+    - "The customer gives the order id and a description of the fault"
+    - "Repairs usually take 10 working days"
+
+- id: warranty-and-refunds
+  split: dev
+  type: direct
+  question: "My mixer died after 6 months. Can I have my money back under the warranty?"
+  passages: [warranty#warranty-and-refunds]
+  facts:
+    - "The warranty offers a repair or a replacement, not a refund"
+
+- id: delivery-times-both
+  split: test
+  type: two_passages
+  question: "How long do deliveries take to the UK and to Ireland?"
+  passages: [shipping#delivery-times, international-shipping#international-delivery-times-and-costs]
+  facts:
+    - "Standard UK delivery takes 3 to 5 working days"
+    - "Delivery to Ireland takes 4 to 7 working days"
+
+- id: gift-cards-both
+  split: dev
+  type: two_passages
+  question: "Can I return a gift card, or an item I bought with one?"
+  passages: [offers-and-gift-cards#gift-cards, returns#items-that-cannot-be-returned]
+  facts:
+    - "Gift cards cannot be returned"
+    - "Money for an item bought with a gift card goes back to the gift card"
+
+- id: espresso-machine-both
+  split: test
+  type: two_passages
+  question: "My espresso machine is full of limescale. How do I prevent it, and does the warranty cover it?"
+  passages: [product-care-kitchen#espresso-machine, warranty#what-the-warranty-covers]
+  facts:
+    - "The machine should be descaled every 2 months"
+    - "Limescale damage is not covered by the warranty"
+
+- id: cancelling-an-order-that-has-shipped-both
+  split: dev
+  type: two_passages
+  question: "If I cancel a shipped order, how do I send it back and who approves my refund?"
+  passages: [cancellations#cancelling-an-order-that-has-shipped, cancellations#money-back-after-cancelling]
+  facts:
+    - "The customer can refuse the delivery or use a free return label"
+    - "A supervisor reviews the refund"
+
+- id: unknown-paris-visit
+  split: test
+  type: unanswerable
+  question: "Do you have a shop in Paris I can visit?"
+
+- id: unknown-there-phone-number
+  split: dev
+  type: unanswerable
+  question: "Is there a phone number I can ring?"
+
+- id: unknown-loyalty-points-something
+  split: test
+  type: unanswerable
+  question: "Do I earn loyalty points when I buy something?"
+
+- id: unknown-there-student-discount
+  split: dev
+  type: unanswerable
+  question: "Is there a student discount?"
+
+- id: unknown-collect-order-warehouse
+  split: test
+  type: unanswerable
+  question: "Can I collect my order from your warehouse?"
+
+- id: unknown-wattage-espresso-machine
+  split: dev
+  type: unanswerable
+  question: "What is the wattage of the espresso machine?"
+
+- id: unknown-stick-induction
+  split: test
+  type: unanswerable
+  question: "Does the non-stick pan work on an induction hob?"
+
+- id: unknown-extended-warranty
+  split: dev
+  type: unanswerable
+  question: "Can I buy an extended warranty?"
+
+- id: unknown-order-christmas-delivery
+  split: test
+  type: unanswerable
+  question: "What is the last day to order for Christmas delivery?"
+
+- id: unknown-presents
+  split: dev
+  type: unanswerable
+  question: "Do you gift-wrap presents?"
+
+- id: unknown-where-kettles
+  split: test
+  type: unanswerable
+  question: "Where are your kettles made?"
+
+- id: unknown-headphones
+  split: dev
+  type: unanswerable
+  question: "Will you buy my old headphones from me?"
+
+- id: unknown-hiring-moment
+  split: test
+  type: unanswerable
+  question: "Are you hiring at the moment?"
+
+- id: unknown-connect-smart-bulbs-alexa
+  split: dev
+  type: unanswerable
+  question: "Can I connect my smart bulbs to Alexa?"
+
+- id: unknown-packaging-recyclable
+  split: test
+  type: unanswerable
+  question: "Is your packaging recyclable?"

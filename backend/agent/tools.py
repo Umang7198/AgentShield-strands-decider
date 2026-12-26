@@ -6,7 +6,7 @@ from typing import Any
 
 from strands import tool
 
-from backend.rag import KnowledgeSearch, RagAction
+from backend.rag import KnowledgeSearch, RagAction, RagAnswer
 from backend.shop.memory_store import ShopStore
 
 
@@ -87,18 +87,23 @@ def bind_tools(store: ShopStore, rag: KnowledgeSearch | None = None) -> list[Any
                     "You do not have enough evidence in the knowledge base. Say so. Do not invent policy."
                 ),
             }
-        return {
-            "ok": True,
-            "decision": "generate",
-            "retried": result.retried,
-            "reason": result.reason,
-            "p_relevance": result.p_relevance,
-            "p_sufficient": result.p_sufficient,
-            "passages": [
-                {"id": p.id, "title": p.title, "text": p.text, "source": p.source}
-                for p in result.passages
-            ],
-            "instruction": "Answer using only these passages. If something is missing, say so.",
-        }
+        return passages_for_maya(result)
 
     return [*tools, search_knowledge]
+
+
+def passages_for_maya(result: RagAnswer) -> dict[str, Any]:
+    """What Maya reads after a search that found an answer."""
+    return {
+        "ok": True,
+        "decision": "generate",
+        "retried": result.retried,
+        "reason": result.reason,
+        "p_relevance": result.p_relevance,
+        "p_sufficient": result.p_sufficient,
+        "passages": [
+            {"id": p.id, "title": p.title, "text": p.text, "source": p.source}
+            for p in result.passages
+        ],
+        "instruction": "Answer using only these passages. If something is missing, say so.",
+    }
