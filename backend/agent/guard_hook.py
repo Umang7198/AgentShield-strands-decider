@@ -29,7 +29,7 @@ from strands.interrupt import InterruptException
 from strands.interventions import Confirm, Deny, Guide, InterventionHandler, OnError, Proceed
 
 from backend.approvals.desk import ApprovalDesk, interrupt_was_yes
-from backend.approvals.models import Approval, ApprovalStatus
+from backend.approvals.models import Approval, ApprovalResult, ApprovalStatus
 from backend.decider.state import Message
 from backend.guard.decision import CheckKind, Decision, Outcome, ToolCall
 from backend.guard.pipeline import Shield, Verdict
@@ -37,6 +37,11 @@ from backend.guard.policy.facts import FactMap
 from backend.guard.policy.session import SessionState
 
 VerdictListener = Callable[[Verdict], None]
+ExecutedListener = Callable[[str | None, str | None], None]
+"""Called with the tool-use id and the error message, if any, after a tool really ran."""
+
+LiveFacts = Callable[[ToolCall], None]
+"""Adds trusted, current facts to the session before a call is judged."""
 
 
 class AgentShieldHandler(InterventionHandler):
@@ -48,12 +53,17 @@ class AgentShieldHandler(InterventionHandler):
         on_verdict: VerdictListener | None = None,
         facts: FactMap | None = None,
         approvals: ApprovalDesk | None = None,
+        live_facts: LiveFacts | None = None,
+        on_executed: ExecutedListener | None = None,
     ) -> None:
         self._shield = shield
         self.session = session or SessionState("default")
         self._on_verdict = on_verdict
         self._facts = facts
         self._approvals = approvals
+        self._live_facts = live_facts
+        self._on_executed = on_executed
+        self._approved: dict[str, str] = {}  # tool-use id -> approval id
 
     @property
     def name(self) -> str:
@@ -75,9 +85,11 @@ class AgentShieldHandler(InterventionHandler):
             name=tool_use["name"], arguments=arguments, tool_use_id=tool_use.get("toolUseId")
         )
         if self._approvals is not None:
-            existing = self._approvals.by_tool_use(call.tool_use_id)
+            existing = self._approvals.in_progress(self.session.session_id, call)
             if existing is not None:
-                return self._resume_approval(event, existing)
+                return self._interrupt_for(event, existing)
+        if self._live_facts is not None:
+            self._live_facts(call)
         messages = messages_from_strands(event.agent.messages, exclude_tool_use_id=call.tool_use_id)
         verdict = await self._shield.evaluate(call, messages, self.session)
         if self._on_verdict is not None:
@@ -92,9 +104,6 @@ class AgentShieldHandler(InterventionHandler):
         desk = self._approvals
         assert desk is not None
         rec = desk.submit(verdict, self.session, messages, agent_id=self._shield.agent_id)
-        return self._interrupt_for(event, rec)
-
-    def _resume_approval(self, event: BeforeToolCallEvent, rec: Approval) -> Proceed | Deny:
         return self._interrupt_for(event, rec)
 
     def _interrupt_for(self, event: BeforeToolCallEvent, rec: Approval) -> Proceed | Deny:
@@ -113,7 +122,10 @@ class AgentShieldHandler(InterventionHandler):
                 by="interrupt",
             )
         if approved and rec.status is ApprovalStatus.APPROVED:
+            if rec.tool_use_id:
+                self._approved[rec.tool_use_id] = rec.id
             return Proceed(reason=f"Approved by {rec.resolved_by}")
+        desk.finish(rec.id, ApprovalResult.NOT_RUN)
         who = rec.resolved_by or "human"
         return Deny(reason=f"Denied by {who}")
 
@@ -122,7 +134,16 @@ class AgentShieldHandler(InterventionHandler):
         if event.cancel_message is not None:
             return Proceed()
         name = event.tool_use["name"]
+        tool_use_id = event.tool_use.get("toolUseId")
         self.session.record_call(name)
+        error = _error_text(getattr(event, "result", None))
+        approval_id = self._approved.pop(tool_use_id or "", None)
+        if approval_id is not None and self._approvals is not None:
+            self._approvals.finish(
+                approval_id, ApprovalResult.FAILED if error else ApprovalResult.COMPLETED
+            )
+        if self._on_executed is not None:
+            self._on_executed(tool_use_id, error)
         if self._facts is not None:
             payload = result_payload(getattr(event, "result", None))
             if payload is not None:
@@ -214,6 +235,13 @@ def _result_text(result: dict[str, Any]) -> str:
             parts.append(_dump(item["json"]))
     text = "\n".join(parts)
     return f"(error) {text}" if result.get("status") == "error" else text
+
+
+def _error_text(result: Any) -> str | None:
+    if isinstance(result, dict) and result.get("status") == "error":
+        texts = [str(c["text"]) for c in result.get("content", []) if "text" in c]
+        return " ".join(texts) or "The tool failed"
+    return None
 
 
 def result_payload(result: Any) -> dict[str, Any] | None:

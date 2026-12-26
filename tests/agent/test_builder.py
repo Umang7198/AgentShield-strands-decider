@@ -39,7 +39,7 @@ def outcomes(log: MemoryAuditLog) -> list[tuple[str, Outcome, str | None]]:
 class TestLookupsFeedThePolicy:
     def test_order_lookup_writes_order_total(self) -> None:
         app, _, _ = run([("get_order_status", {"order_id": "A1001"})])
-        facts = app.handler.session.context().facts
+        facts = app.handler.session.context({"order_id": "A1001"}).facts
         assert facts["order_total"] == 89.99
         assert facts["refundable_remaining"] == 89.99
         assert facts["order_status"] == "shipped"
@@ -52,7 +52,7 @@ class TestLookupsFeedThePolicy:
 
     def test_failed_lookup_does_not_invent_a_fact(self) -> None:
         app, _, _ = run([("get_order_status", {"order_id": "NOPE"})])
-        assert "order_total" not in app.handler.session.context().facts
+        assert "order_total" not in app.handler.session.context({"order_id": "NOPE"}).facts
 
 
 class TestPolicyUsesThoseFacts:

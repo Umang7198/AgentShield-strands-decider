@@ -98,7 +98,7 @@ class _EmailRow(_Base):
 
 
 class SqlShopStore:
-    """Persisted catalogue. ``reseed()`` restores world.py; audit rows are not touched."""
+    """Persisted catalogue. ``reseed()`` restores data/shop/*.json; other tables are not touched."""
 
     def __init__(self, engine: Engine) -> None:
         self._engine = engine

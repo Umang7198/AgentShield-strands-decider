@@ -1,8 +1,7 @@
-"""Copy fields out of a successful tool result into :class:`~backend.guard.policy.session.SessionState`.
+"""Copy fields from a successful tool result into the conversation's facts.
 
-The policy engine is stateless; it only sees facts the session already knows. Lookups such as
-``get_order_status`` has to write ``refundable_remaining`` here, otherwise a later refund is
-fail-closed (the ``$ctx.refundable_remaining`` fact is missing).
+Without this a refund is always blocked: the rule compares the amount with
+``$ctx.refundable_remaining``, which is unknown until the order has been looked up.
 """
 
 from __future__ import annotations
@@ -14,15 +13,20 @@ from backend.guard.policy.session import SessionState
 
 
 class FactMap:
-    """Declarative mapping: tool name -> {result field: session fact name}."""
+    """Tool name -> {result field: fact name}.
 
-    def __init__(self, mapping: Mapping[str, Mapping[str, str]]) -> None:
+    ``scope_field`` names the result field that says which record the facts are about.
+    """
+
+    def __init__(
+        self, mapping: Mapping[str, Mapping[str, str]], *, scope_field: str | None = None
+    ) -> None:
         self._mapping = {tool: dict(fields) for tool, fields in mapping.items()}
+        self._scope_field = scope_field
 
     def apply(self, tool_name: str, payload: Mapping[str, Any], session: SessionState) -> None:
-        fields = self._mapping.get(tool_name)
-        if not fields:
-            return
-        for source, fact in fields.items():
-            if source in payload and payload[source] is not None:
-                session.set_fact(fact, payload[source])
+        record_id = payload.get(self._scope_field) if self._scope_field else None
+        scope = (self._scope_field, record_id) if self._scope_field and record_id else None
+        for source, fact in self._mapping.get(tool_name, {}).items():
+            if payload.get(source) is not None:
+                session.set_fact(fact, payload[source], scope=scope)

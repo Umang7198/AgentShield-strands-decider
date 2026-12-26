@@ -92,7 +92,7 @@ def main() -> int:
         persist=db,
         index=index,
     )
-    app = create_app(desk, runtime=service, token=cfg.approval_token)
+    app = create_app(service, approval_token=cfg.approval_token, fake_decider=fake)
 
     url = f"http://127.0.0.1:{args.port}/"
     print(f"Database: {describe_url(cfg.database_url)}")

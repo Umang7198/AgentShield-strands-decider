@@ -19,6 +19,12 @@ class ApprovalStatus(StrEnum):
     EXPIRED = "expired"
 
 
+class ApprovalResult(StrEnum):
+    COMPLETED = "completed"
+    FAILED = "failed"
+    NOT_RUN = "not_run"
+
+
 class Approval(BaseModel):
     """One human review of a proposed tool call.
 
@@ -47,6 +53,7 @@ class Approval(BaseModel):
     resolved_at: datetime | None = None
     resolved_by: str | None = None
     note: str = ""
+    result: ApprovalResult | None = None  # what happened to the tool after the decision
 
     @property
     def prompt(self) -> str:

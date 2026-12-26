@@ -19,10 +19,10 @@ POLICY_PATH = ROOT / "config" / "policy.yaml"
 THRESHOLDS_PATH = ROOT / "config" / "thresholds.yaml"
 KNOWLEDGE_DIR = ROOT / "data" / "knowledge"
 SHOP_DATA_DIR = ROOT / "data" / "shop"
-FRONTEND_DIR = ROOT / "frontend"
 
 # Generated
 STATE_DIR = ROOT / ".data"
+FRONTEND_DIST = ROOT / "frontend" / "dist"
 CHROMA_DIR = STATE_DIR / "chroma"
 
 DEFAULT_DECIDER_MODEL = "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610"

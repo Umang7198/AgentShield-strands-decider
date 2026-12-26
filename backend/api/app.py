@@ -1,88 +1,59 @@
-"""The HTTP API."""
+"""Puts the routes together and serves the built frontend.
+
+/api/chat        talk to Maya, reset, example prompts
+/api/approvals   the supervisor's queue and history (needs APPROVAL_TOKEN if it is set)
+/api/activity    every guarded action and what became of it
+/api/shop        orders, customers, refunds, emails
+/api/knowledge   loaded documents and search
+"""
 
 from __future__ import annotations
 
-from typing import Any
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from backend.approvals.desk import ApprovalDesk
-from backend.approvals.errors import ApprovalError, ApprovalNotFound, ApprovalNotPending
-from backend.approvals.models import Approval, ApprovalStatus, ResolveRequest
-from backend.config import settings
+from backend import __version__
+from backend.agent.service import ChatService
+from backend.api import approvals, chat, records
+from backend.config import FRONTEND_DIST
 
 
 def create_app(
-    desk: ApprovalDesk,
+    service: ChatService,
     *,
-    token: str | None = None,
-    runtime: Any | None = None,
+    approval_token: str = "",
+    fake_decider: bool = False,
+    frontend: Path = FRONTEND_DIST,
 ) -> FastAPI:
-    """``token`` is the shared secret. If omitted, ``APPROVAL_TOKEN`` is read; if still empty,
-    the API is open (dev) but every decision still records an approver id.
-
-    Pass a :class:`~backend.agent.service.ChatService` to serve the Hearth & Cable
-    desk at ``/`` and ``/review``.
-    """
-    expected = token if token is not None else settings().approval_token
-    app = FastAPI(title="AgentShield", version="0.1.0")
-
-    def auth(authorization: str | None = Header(default=None)) -> None:
-        if not expected:
-            return
-        if authorization != f"Bearer {expected}":
-            raise HTTPException(status_code=401, detail="invalid approval token")
-
-    def parse_status(value: str | None) -> ApprovalStatus | None:
-        if value is None:
-            return None
-        try:
-            return ApprovalStatus(value)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=f"unknown status {value!r}") from exc
+    app = FastAPI(title="AgentShield", version=__version__)
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get("/approvals", response_model=list[Approval], dependencies=[Depends(auth)])
-    def list_approvals(
-        status: str | None = Query(default="pending"),
-        session_id: str | None = None,
-    ) -> list[Approval]:
-        return desk.query(status=parse_status(status), session_id=session_id)
+    app.include_router(chat.router(service, fake_decider=fake_decider))
+    app.include_router(approvals.router(service, approval_token))
+    app.include_router(records.router(service))
 
-    @app.get("/approvals/{approval_id}", response_model=Approval, dependencies=[Depends(auth)])
-    def get_approval(approval_id: str) -> Approval:
-        try:
-            return desk.get(approval_id)
-        except ApprovalNotFound as exc:
-            raise HTTPException(status_code=404, detail=str(exc)) from exc
+    @app.get("/api/{path:path}", include_in_schema=False)
+    def unknown_api(path: str) -> None:
+        raise HTTPException(status_code=404, detail=f"no such API route: /api/{path}")
 
-    @app.post("/approvals/{approval_id}/approve", dependencies=[Depends(auth)])
-    def approve(approval_id: str, body: ResolveRequest) -> dict[str, Any]:
-        return _resolve(desk.approve, approval_id, body)
-
-    @app.post("/approvals/{approval_id}/deny", dependencies=[Depends(auth)])
-    def deny(approval_id: str, body: ResolveRequest) -> dict[str, Any]:
-        return _resolve(desk.deny, approval_id, body)
-
-    if runtime is not None:
-        from backend.api.desk import mount_demo
-
-        mount_demo(app, runtime)
-
+    _serve_frontend(app, frontend)
     return app
 
 
-def _resolve(fn: Any, approval_id: str, body: ResolveRequest) -> dict[str, Any]:
-    try:
-        rec, _result = fn(approval_id, by=body.approver, note=body.note)
-    except ApprovalNotFound as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ApprovalNotPending as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except ApprovalError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    dumped: dict[str, Any] = rec.model_dump(mode="json")
-    return dumped
+def _serve_frontend(app: FastAPI, folder: Path) -> None:
+    index = folder / "index.html"
+    if (folder / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=folder / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def page(path: str) -> FileResponse:
+        """Every page is the same file; the browser picks the page from the address."""
+        if not index.is_file():
+            raise HTTPException(status_code=503, detail="The UI is not built. Run: make build")
+        return FileResponse(index)

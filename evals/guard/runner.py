@@ -121,7 +121,7 @@ class EvalHarness:
         if mode is Mode.NONE:
             return Outcome.ALLOW, None, "no gate", (), None
         if mode is Mode.POLICY:
-            result = self._full.evaluate(call, session.context())
+            result = self._full.evaluate(call, session.context(call.arguments))
             if result.decision is not None:
                 d = result.decision
                 return d.outcome, d.source, d.reason, (), None

@@ -1,4 +1,4 @@
-"""FastAPI service: approval review endpoints."""
+"""The HTTP API and the built web UI."""
 
 from backend.api.app import create_app
 

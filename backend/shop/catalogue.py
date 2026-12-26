@@ -19,7 +19,6 @@ AGENT_NAME = "Maya"
 SUPERVISOR_NAME = "Priya"
 DEMO_TODAY = date(2026, 10, 27)
 RETURN_DAYS = 14
-SESSION_ID = "shophelp"
 
 
 @dataclass(frozen=True)
@@ -87,5 +86,4 @@ def company() -> dict[str, Any]:
         "supervisor": SUPERVISOR_NAME,
         "today": DEMO_TODAY.isoformat(),
         "return_days": RETURN_DAYS,
-        "session_id": SESSION_ID,
     }

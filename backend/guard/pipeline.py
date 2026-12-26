@@ -90,7 +90,7 @@ class Shield:
     ) -> Verdict:
         started = time.perf_counter()
         session_id = session.session_id if session else "anonymous"
-        ctx = session.context() if session else None
+        ctx = session.context(call.arguments) if session else None
 
         with self._telemetry.tracer.start_as_current_span(SPAN_EVALUATE) as span:
             with self._telemetry.tracer.start_as_current_span(SPAN_POLICY):

@@ -91,6 +91,9 @@ class TestDesk:
         expired = desk.expire_due()
         assert expired[0].status is ApprovalStatus.EXPIRED
         assert expired[0].resolved_by == "timeout"
+        assert seen == []  # reading or expiring never calls the agent
+        for tell_agent in desk.take_expired():
+            tell_agent()
         payload = seen[0]
         assert isinstance(payload, list)
         assert payload[0]["interruptResponse"]["response"] == "no"
