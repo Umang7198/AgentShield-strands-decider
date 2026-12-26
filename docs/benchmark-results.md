@@ -110,4 +110,4 @@ The 4-way accuracy gap is mostly **BLOCK vs CLARIFY**: the judge often answers ~
 - Ablation `none` never stops a call; its "accuracy" is just the allow base rate (55/194).
 - Live latency includes local MLX inference; it is not comparable to a hosted 70B.
 - Judge cost is an estimate from `evals/guard/prices.yaml` times reported token usage.
-- RAG relevance/sufficiency is not part of this 194-row gate eval.
+- RAG is not part of this 194-row gate eval. It has its own: [`rag.md`](../evals/reports/rag.md).
