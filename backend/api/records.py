@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import RedirectResponse
 
 from backend.activity import Activity
 from backend.agent.service import ChatService
+from backend.observability import langfuse
 
 
 def router(service: ChatService) -> APIRouter:
@@ -17,6 +19,13 @@ def router(service: ChatService) -> APIRouter:
     def activity(limit: int = Query(default=200, ge=1, le=1000)) -> list[Activity]:
         """Newest first, across all conversations."""
         return service.activity.recent(limit=limit)
+
+    @api.get("/traces/{trace_id}", tags=["activity"])
+    def open_trace(trace_id: str) -> RedirectResponse:
+        url = langfuse.trace_url(trace_id) if trace_id.isalnum() else None
+        if url is None:
+            raise HTTPException(status_code=404, detail="Langfuse is off or cannot be reached")
+        return RedirectResponse(url)
 
     @api.get("/shop", tags=["shop"])
     def shop() -> dict[str, Any]:

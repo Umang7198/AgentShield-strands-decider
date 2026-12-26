@@ -74,3 +74,4 @@ class Activity(BaseModel):
     note: str = ""
     error: str | None = None
     passages: tuple[str, ...] = ()
+    trace_id: str | None = None  # in Langfuse

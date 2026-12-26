@@ -93,8 +93,11 @@ def main() -> int:
     from backend.approvals import ApprovalDesk
     from backend.database import Database, describe_url
     from backend.decider.server import ensure_running
+    from backend.observability import langfuse
     from backend.rag import ChromaIndex, KnowledgeNotLoaded
 
+    tracing = langfuse.start(cfg)  # before the agent is built
+    langfuse.check_connection()
     fake = args.fake_decider or cfg.fake_decider
     model = build_model(cfg)
     try:
@@ -119,10 +122,14 @@ def main() -> int:
     url = f"http://127.0.0.1:{args.port}/"
     print(f"Database: {describe_url(cfg.database_url)}")
     print(f"Decider:  {'FAKE (evidence checks are off)' if fake else cfg.decider_url}")
+    print(f"Tracing:  {f'Langfuse, {cfg.langfuse_base_url}' if tracing else 'off'}")
     print(f"Open:     {url}   (Ctrl+C to stop)", flush=True)
     if not args.no_browser:
         threading.Thread(target=_open_soon, args=(url,), daemon=True).start()
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    try:
+        uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    finally:
+        langfuse.stop()
     return 0
 
 

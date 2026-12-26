@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from backend.decider.checker import DeciderChecker
 from backend.decider.client import NoulQuestion
 from backend.decider.errors import DeciderError
+from backend.observability import langfuse
 from backend.rag.checks import RAG_QUESTION_SET, relevance_question, sufficiency_question
 from backend.rag.documents import Passage
 from backend.rag.index import VectorIndex
@@ -60,12 +61,12 @@ class KnowledgeSearch:
 
     async def answer(self, question: str) -> RagAnswer:
         started = time.perf_counter()
-        first = self._index.search(question, k=self._k)
+        first = self._search(question, self._k)
         judged = await self._judge(question, first)
         if judged.action is RagAction.GENERATE:
             return self._finish(judged, started)
         retry_query = f"{question} Hearth & Cable customer policy"
-        second = self._index.search(retry_query, k=self._k * 2)
+        second = self._search(retry_query, self._k * 2)
         retried = await self._judge(question, second)
         result = retried.model_copy(
             update={
@@ -76,6 +77,14 @@ class KnowledgeSearch:
             }
         )
         return self._finish(result, started)
+
+    def _search(self, query: str, k: int) -> Sequence[tuple[Passage, float]]:
+        with langfuse.span("retrieval", "retriever", input=query) as step:
+            found = self._index.search(query, k=k)
+            step.update(
+                output=[{"id": p.id, "score": round(s, 3), "text": p.text} for p, s in found]
+            )
+        return found
 
     def _finish(self, answer: RagAnswer, started: float) -> RagAnswer:
         result = answer.model_copy(update={"total_ms": (time.perf_counter() - started) * 1000})
@@ -129,7 +138,10 @@ class KnowledgeSearch:
             RELEVANCE_ID: relevance_question(question, passages),
             SUFFICIENCY_ID: sufficiency_question(question, passages),
         }
-        response = await self._checker.ask(_state(question, passages), questions)
+        state = _state(question, passages)
+        with langfuse.span("decider", "evaluator", input=state) as step:
+            response = await self._checker.ask(state, questions)
+            step.update(output=dict(response.answers))
         try:
             return float(response.answers[RELEVANCE_ID]), float(response.answers[SUFFICIENCY_ID])
         except KeyError as exc:

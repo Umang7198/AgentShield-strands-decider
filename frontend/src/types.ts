@@ -32,6 +32,7 @@ export interface Activity {
   note: string;
   error: string | null;
   passages: string[];
+  trace_id: string | null;
 }
 
 export interface Message {

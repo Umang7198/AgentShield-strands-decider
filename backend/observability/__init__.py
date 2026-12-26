@@ -1,10 +1,7 @@
 """OpenTelemetry traces and metrics for one gate evaluation.
 
-Spans never carry tool arguments: those belong in the (optionally redacted) audit record, not
-in a collector that many more people can read.
-
-Call :func:`configure` once at process start to export via OTLP. Tests pass a
-:class:`Telemetry` built from in-memory providers instead.
+Spans carry no tool arguments or text on their own. :mod:`backend.observability.langfuse` adds
+them, with emails masked, only when Langfuse is configured. Without it, spans go nowhere.
 """
 
 from __future__ import annotations
@@ -20,8 +17,8 @@ from backend.guard.decision import DecisionSource
 
 TRACER_NAME = "agentshield"
 SPAN_EVALUATE = "agentshield.evaluate"
-SPAN_POLICY = "backend.guard.policy"
-SPAN_DECIDER = "backend.decider"
+SPAN_POLICY = "agentshield.policy"
+SPAN_DECIDER = "agentshield.decider"
 
 _ATTR_PREFIX = "agentshield."
 
@@ -37,22 +34,22 @@ class Telemetry:
             "agentshield.evaluate.duration", unit="ms", description="End-to-end gate latency."
         )
         self._policy_ms = meter.create_histogram(
-            "backend.guard.policy.duration",
+            "agentshield.policy.duration",
             unit="ms",
             description="Deterministic policy-engine latency.",
         )
         self._decider_ms = meter.create_histogram(
-            "backend.decider.duration", unit="ms", description="Decider round-trip latency."
+            "agentshield.decider.duration", unit="ms", description="Decider round-trip latency."
         )
         self._errors = meter.create_counter(
-            "backend.decider.errors", description="Decider failures that triggered fallback."
+            "agentshield.decider.errors", description="Decider failures that triggered fallback."
         )
         self._p_ok = meter.create_histogram(
             "agentshield.check.p_ok",
             description="p_ok of each Decider check (for calibration).",
         )
         self._approvals = meter.create_counter(
-            "backend.approvals", description="Human approval resolutions."
+            "agentshield.approvals", description="Human approval resolutions."
         )
         self._approval_wait = meter.create_histogram(
             "agentshield.approval.wait", unit="ms", description="Time spent waiting for a human."
@@ -99,32 +96,3 @@ def annotate_span(span: Span, audit: AuditRecord) -> None:
         span.set_status(StatusCode.ERROR, audit.decider_error)
     if audit.source is DecisionSource.FALLBACK:
         span.set_status(StatusCode.ERROR, audit.reason[:200])
-
-
-def configure(*, endpoint: str | None = None, service_name: str = "agentshield") -> None:
-    """Install global Tracer and Meter providers that export over OTLP HTTP.
-
-    ``endpoint`` defaults to ``OTEL_EXPORTER_OTLP_ENDPOINT``. If neither is set, providers
-    are installed without an exporter so in-process instrumentation still works.
-    """
-    from opentelemetry.sdk.metrics import MeterProvider
-    from opentelemetry.sdk.resources import Resource
-    from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import BatchSpanProcessor
-
-    from backend import __version__
-    from backend.config import settings
-
-    endpoint = endpoint or settings().otel_endpoint
-    resource = Resource.create({"service.name": service_name, "service.version": __version__})
-    tracer_provider = TracerProvider(resource=resource)
-    meter_readers = []
-    if endpoint:
-        from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
-        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-        from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
-
-        tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
-        meter_readers.append(PeriodicExportingMetricReader(OTLPMetricExporter(endpoint=endpoint)))
-    trace.set_tracer_provider(tracer_provider)
-    metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=meter_readers))

@@ -111,6 +111,7 @@ def build_agent(
     )
     knowledge = KnowledgeSearch(index, checker, on_answer=on_rag) if index is not None else None
     agent = Agent(
+        name="Maya",
         model=model,
         tools=bind_tools(store, rag=knowledge),
         interventions=[handler],
