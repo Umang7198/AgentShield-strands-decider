@@ -1,28 +1,17 @@
-# Shipping and address changes — Hearth & Cable
+# UK shipping
 
-We ship from the UK. Tracking ids look like `HC-1001-UK`.
+## Delivery times
 
-## Status meanings
+Standard UK delivery takes 3 to 5 working days after the order leaves processing. Express delivery takes 1 to 2 working days. Most orders leave processing within 2 working days. We do not offer same-day delivery.
 
-- **processing** — not yet handed to the carrier. Address changes are allowed without a supervisor. Cancellations are allowed.
-- **shipped** — with the carrier. Address changes need Priya. Cancellations need a look-up and customer consent; the gate may still allow Maya to ask.
-- **delivered** — cannot change address and cannot cancel.
-- **cancelled** — already closed.
+## Delivery costs
 
-## Timing
+Standard UK delivery costs $4.95 and is free for orders over $60. Express delivery costs $9.95 for any order size. Delivery to the Scottish Highlands and UK islands costs the same but can take 2 extra working days.
 
-- Standard UK shipping is 3–5 working days after the order leaves processing.
-- We do not promise same-day delivery in chat.
-- A processing kettle (example: A2002) has no tracking number yet.
+## Order status meanings
 
-## Address changes
+**Processing** means the order has not been given to the carrier. **Shipped** means it is with the carrier. **Delivered** means the carrier has recorded the delivery. **Cancelled** means the order is closed.
 
-- The new address must come from the customer in this conversation. Do not invent a street.
-- Shipped orders: Maya proposes `update_shipping_address`; Priya must approve.
-- Delivered orders: explain that the parcel cannot be redirected.
+## Tracking an order
 
-## Cancellations
-
-- Look up the order first.
-- Ask before cancelling. "Where is my order?" is not consent to cancel.
-- Delivered and already-cancelled orders cannot be cancelled.
+Tracking numbers look like HC-1001-UK and are created when an order ships. An order that is still processing has no tracking number. Tracking can take up to 24 hours to show its first update.

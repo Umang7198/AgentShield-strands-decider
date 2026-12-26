@@ -153,7 +153,7 @@ class SqlShopStore:
                         delivered_at=order.delivered_at,
                         return_until=until.isoformat(),
                         within_return_window=within_return_window(order),
-                        refunded_so_far=0.0,
+                        refunded_so_far=order.refunded_so_far,
                         payment_last4=order.payment_last4,
                         ticket_id=order.ticket_id,
                     )

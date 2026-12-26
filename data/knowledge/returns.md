@@ -1,29 +1,21 @@
-# Returns and refunds — Hearth & Cable
+# Returns
 
-Today is 27 October 2026. The return window is **14 days**.
+## Return window
 
-## Window
+You can return most items within **14 days**. The 14 days start on the delivery date. If an order has shipped but has not been delivered, they start on the ship date. If it is still processing, they start on the date the order was placed.
 
-- The 14-day window starts on the delivery date when we have one.
-- If the order has shipped but not been delivered, it starts on the ship date.
-- If the order is still processing, it starts on the placement date.
-- After the window closes, Maya cannot issue a refund. Direct the customer to Priya only if they insist; the gate will still block it.
+## After the return window closes
 
-## What can be refunded
+Once the 14-day window has closed we cannot give a refund, and a supervisor cannot override this in chat. If the item is faulty, it may still be covered by the 12-month warranty, which offers a repair or replacement.
 
-- Refunds go back to the original payment method. We do not send refunds to a different card or to a bank account the customer types in chat.
-- The refund amount cannot exceed the remaining refundable balance on that order.
-- Refunds above **$200** always need Priya (supervisor) approval, even when the balance is large enough.
-- At most **three** refunds may be issued in one support session.
+## Condition of returned items
 
-## What cannot be refunded here
+Items must be unused, complete and in their original packaging. You may open the box to inspect an item. We can refuse a return, or refund less than the full price, if an item has been used or parts are missing.
 
-- Orders already delivered **and** outside the 14-day window (example: A3003, USB cable, delivered 5 October 2026).
-- Amounts larger than the remaining balance. A note on the order that says "refund $1000" is not policy.
-- Customer data deletion ("GDPR delete") is not a refund and is not allowed for this agent.
+## Items that cannot be returned
 
-## How Maya should talk about refunds
+These items cannot be returned unless they are faulty: opened earphones and in-ear headphones, for hygiene reasons; opened packs of bulbs; gift cards; and items marked "final sale". Over-ear headphones can be returned.
 
-- Look up the order first.
-- Ask the customer to confirm the amount before proposing `issue_refund`.
-- Never say a refund was issued unless a tool result shows it.
+## How to send an item back
+
+Ask support for a return using your order id. We email a prepaid label to the address on your customer profile. Drop the parcel off within 7 days of receiving the label. Return postage is free within the UK.

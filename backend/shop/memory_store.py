@@ -67,6 +67,7 @@ class Order:
             within_return_window=within_return_window(seed),
             payment_last4=seed.payment_last4,
             ticket_id=seed.ticket_id,
+            refunded_so_far=seed.refunded_so_far,
         )
 
     @property
