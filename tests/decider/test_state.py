@@ -1,8 +1,8 @@
 import pytest
 
-from agentshield.core import ToolCall
-from agentshield.decider import Message, StateBudget, build_state
-from agentshield.decider.state import neutralise, render_value, shorten
+from backend.decider import Message, StateBudget, build_state
+from backend.decider.state import neutralise, render_value, shorten
+from backend.guard import ToolCall
 
 REFUND = ToolCall(name="issue_refund", arguments={"order_id": "A123", "amount": 500})
 

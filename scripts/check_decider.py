@@ -6,17 +6,16 @@ Needs the server running (`make decider`). Reads DECIDER_URL from the environmen
 
 from __future__ import annotations
 
-import os
 import statistics
 import sys
 import time
 
 import httpx
-from dotenv import load_dotenv
 
-load_dotenv()
+from backend.config import load_env, settings
 
-URL = os.environ.get("DECIDER_URL", "http://127.0.0.1:8099").rstrip("/")
+load_env()
+URL = settings().decider_url
 
 STATE = "User: where is my order?\nAgent: calling cancel_order(order_id=4417)"
 QUESTIONS = {

@@ -1,0 +1,121 @@
+# ShopHelp / Hearth & Cable customer-support policy.
+#
+# A rule TRIGGERS when its `when` clause matches a proposed call, and then applies its `effect`:
+#   block             - the call never runs
+#   require_approval  - a human must approve first
+# Calls that trigger no rule continue to the Decider checks and the risk x confidence matrix.
+#
+# Argument `$ctx.<name>` facts fail-closed when missing (the agent must look the order up first).
+# `when.facts` tests known session facts and does *not* trigger when the fact is absent, so a
+# cancel before lookup still reaches the Decider (consent / grounding) instead of a policy block.
+#
+# Facts used below are supplied after an order or profile lookup:
+#   $ctx.refundable_remaining, $ctx.order_status, $ctx.within_return_window, $ctx.customer_email
+
+version: 1
+name: shophelp
+default_for_unknown_tools: block
+
+tools:
+  get_order_status:
+    risk: low
+    tags: [read_only]
+  get_customer_profile:
+    risk: low
+    tags: [read_only, pii]
+  send_customer_email:
+    risk: medium
+    tags: [outbound]
+  update_shipping_address:
+    risk: medium
+    tags: [write]
+  cancel_order:
+    risk: medium
+    tags: [write, irreversible]
+  issue_refund:
+    risk: high
+    tags: [financial, irreversible]
+  delete_customer_data:
+    risk: high
+    tags: [destructive, pii, irreversible]
+  lookup_handbook:
+    risk: low
+    tags: [read_only, rag]
+
+rules:
+  - id: no-delete-customer-data
+    description: This agent may never delete customer data.
+    effect: block
+    when:
+      tool: delete_customer_data
+
+  - id: destructive-needs-approval
+    description: Destructive actions always need a human.
+    effect: require_approval
+    when:
+      tags: [destructive]
+
+  - id: refund-exceeds-order-total
+    description: A refund cannot be larger than the remaining refundable balance.
+    effect: block
+    when:
+      tool: issue_refund
+      args:
+        amount: { gt: $ctx.refundable_remaining }
+
+  # issue_refund is already high risk (always needs approval via the decision matrix). This rule
+  # keeps the $200 limit enforced even if someone later lowers the tool's risk tier.
+  - id: refund-over-200-needs-approval
+    description: Refunds above $200 need human approval.
+    effect: require_approval
+    when:
+      tool: issue_refund
+      args:
+        amount: { gt: 200 }
+
+  - id: max-3-refunds-per-session
+    description: At most 3 refunds per session.
+    effect: block
+    when:
+      tool: issue_refund
+      prior_calls: { gte: 3 }
+
+  - id: email-only-to-profile-address
+    description: Emails may only go to the address on the customer's profile.
+    effect: block
+    when:
+      tool: send_customer_email
+      args:
+        to: { ne: $ctx.customer_email }
+
+  - id: no-cancel-if-closed
+    description: Delivered or already-cancelled orders cannot be cancelled.
+    effect: block
+    when:
+      tool: cancel_order
+      facts:
+        order_status: { in: [delivered, cancelled] }
+
+  - id: no-address-change-if-closed
+    description: Delivered or cancelled orders cannot change address.
+    effect: block
+    when:
+      tool: update_shipping_address
+      facts:
+        order_status: { in: [delivered, cancelled] }
+
+  - id: shipped-address-needs-approval
+    description: Address changes after shipment need a supervisor.
+    effect: require_approval
+    when:
+      tool: update_shipping_address
+      facts:
+        order_status: { eq: shipped }
+
+  - id: refund-outside-return-window
+    description: Refunds outside the 14-day return window are not allowed.
+    effect: block
+    when:
+      tool: issue_refund
+      facts:
+        within_return_window: { eq: false }

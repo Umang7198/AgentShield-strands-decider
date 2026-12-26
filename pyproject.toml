@@ -22,7 +22,7 @@ dependencies = [
 postgres = ["psycopg[binary]>=3.2"]
 
 [tool.poetry]
-packages = [{ include = "agentshield", from = "src" }]
+packages = [{ include = "backend" }, { include = "evals" }]
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
@@ -45,7 +45,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests", "app.py"]
+src = ["."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "B", "UP", "RUF"]
@@ -63,6 +63,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "live: needs the Decider server and/or a live LLM endpoint (deselect with -m 'not live')",
     "postgres: needs DATABASE_URL pointing at a running Postgres (deselect with -m 'not postgres')",

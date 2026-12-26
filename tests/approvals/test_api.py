@@ -1,11 +1,11 @@
 from fastapi.testclient import TestClient
 
-from agentshield.api import create_app
-from agentshield.approvals import ApprovalDesk
-from agentshield.core import Decision, DecisionSource, Outcome, RiskTier, ToolCall
-from agentshield.pipeline import Verdict
-from agentshield.policy.models import PolicyResult
-from agentshield.policy.session import SessionState
+from backend.api import create_app
+from backend.approvals import ApprovalDesk
+from backend.guard import Decision, DecisionSource, Outcome, RiskTier, ToolCall
+from backend.guard.pipeline import Verdict
+from backend.guard.policy.models import PolicyResult
+from backend.guard.policy.session import SessionState
 
 
 def _submit(desk: ApprovalDesk) -> str:
@@ -23,7 +23,7 @@ def _submit(desk: ApprovalDesk) -> str:
     return desk.submit(verdict, SessionState("s")).id
 
 
-def test_list_approve_deny_and_review_page() -> None:
+def test_list_approve_and_deny() -> None:
     desk = ApprovalDesk()
     approval_id = _submit(desk)
     resumed: list[object] = []
@@ -33,7 +33,6 @@ def test_list_approve_deny_and_review_page() -> None:
 
     listed = client.get("/approvals").json()
     assert listed[0]["id"] == approval_id
-    assert client.get("/review").status_code == 200
     assert client.get("/health").json() == {"status": "ok"}
 
     denied = client.post(f"/approvals/{approval_id}/deny", json={"approver": "bob", "note": "nope"})

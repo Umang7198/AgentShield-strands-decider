@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
-from agentshield.decider import (
+from backend.decider import (
     DeciderBadResponse,
     DeciderRejected,
     DeciderTimeout,

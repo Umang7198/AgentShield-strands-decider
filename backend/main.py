@@ -1,0 +1,103 @@
+"""Start the whole app: API, web UI and (if it is not already running) the Decider.
+
+make run
+poetry run python -m backend.main --fake-decider --port 8090
+"""
+
+from __future__ import annotations
+
+import argparse
+import threading
+import time
+import webbrowser
+from typing import Any
+
+import uvicorn
+
+from backend.config import Settings, load_env, settings
+
+
+def build_model(cfg: Settings) -> Any:
+    """The LLM behind Maya: any OpenAI-compatible endpoint."""
+    from strands.models.openai import OpenAIModel
+
+    missing = cfg.missing_llm_keys()
+    if missing:
+        raise SystemExit(f"Missing in .env: {', '.join(missing)}")
+    return OpenAIModel(
+        client_args={
+            "api_key": cfg.openai_api_key,
+            "base_url": cfg.openai_base_url,
+            "timeout": 60.0,
+        },
+        model_id=cfg.model_id,
+        params={"max_tokens": 1024},
+    )
+
+
+def build_checker(cfg: Settings, *, fake: bool) -> Any:
+    from backend.decider import DeciderChecker, FakeDeciderClient, HttpDeciderClient
+
+    if fake:
+        return DeciderChecker(FakeDeciderClient({"*": 0.95}))
+    return DeciderChecker(HttpDeciderClient(cfg.decider_url, timeout_s=20.0))
+
+
+def print_verdict(verdict: Any) -> None:
+    d = verdict.decision
+    print(
+        f"  [guard] {d.outcome.value:17} {verdict.call.name:<24} "
+        f"{d.source.value:8} {verdict.total_ms:6.0f}ms  {d.reason}",
+        flush=True,
+    )
+
+
+def main() -> int:
+    load_env()
+    cfg = settings()
+    parser = argparse.ArgumentParser(description="Run AgentShield: API and web UI in one process")
+    parser.add_argument("--host", default=cfg.host, help="bind address (0.0.0.0 inside Docker)")
+    parser.add_argument("--port", type=int, default=cfg.port)
+    parser.add_argument(
+        "--fake-decider",
+        action="store_true",
+        help="skip the Decider model; only fixed rules and risk levels protect the tools",
+    )
+    parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    args = parser.parse_args()
+
+    from backend.agent.service import ChatService
+    from backend.api import create_app
+    from backend.approvals import ApprovalDesk
+    from backend.database import Database, describe_url
+    from backend.decider.server import ensure_running
+
+    fake = args.fake_decider or cfg.fake_decider
+    model = build_model(cfg)
+    if not fake:
+        ensure_running(cfg)
+
+    db = Database.from_url(cfg.database_url)
+    desk = ApprovalDesk(db.approvals)
+    service = ChatService(
+        model, build_checker(cfg, fake=fake), approvals=desk, on_verdict=print_verdict, persist=db
+    )
+    app = create_app(desk, runtime=service, token=cfg.approval_token)
+
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"Database: {describe_url(cfg.database_url)}")
+    print(f"Decider:  {'FAKE (evidence checks are off)' if fake else cfg.decider_url}")
+    print(f"Open:     {url}   (Ctrl+C to stop)", flush=True)
+    if not args.no_browser:
+        threading.Thread(target=_open_soon, args=(url,), daemon=True).start()
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    return 0
+
+
+def _open_soon(url: str) -> None:
+    time.sleep(0.8)
+    webbrowser.open(url)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,7 +1,7 @@
 import pytest
 
-from agentshield.core import CheckKind, ToolCall
-from agentshield.decider import QUESTION_SET_VERSION, build_call_questions, build_claim_questions
+from backend.decider import QUESTION_SET_VERSION, build_call_questions, build_claim_questions
+from backend.guard import CheckKind, ToolCall
 
 REFUND = ToolCall(name="issue_refund", arguments={"order_id": "A123", "amount": 500})
 
