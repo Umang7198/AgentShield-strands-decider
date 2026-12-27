@@ -45,6 +45,7 @@ This loads the vector DB, builds the UI, starts the Decider if it isn't running,
 | `make ingest` | Loads `data/knowledge/` into the vector DB; only changes are processed |
 | `make test` | Lint, type check and tests; needs no model or keys |
 | `make eval` / `make eval-live` | Guard evaluation, without / with the real Decider |
+| `make eval-rag` | Knowledge answers: retrieval, generation and the full flow. `PART=retrieval` is free and takes seconds |
 | `make help` | Lists every command |
 
 ## The app
@@ -79,7 +80,7 @@ frontend/          React + Vite UI
 config/            policy.yaml (rules), thresholds.yaml (Decider scores needed)
 data/knowledge/    policy documents, one Markdown file per topic
 data/shop/         customers, orders and tickets
-evals/             guard evaluation: cases, scripts, reports
+evals/             guard/ and rag/ evaluations: cases, scoring, reports
 tests/             same layout as backend/
 .data/             generated: SQLite and Chroma (git-ignored)
 ```
@@ -103,6 +104,22 @@ Scores you can filter by: `guard_outcome`, `argument_grounding`, `consent`, `ret
 
 **What is sent:** the full text of chats, tool calls and passages. Email addresses are masked; names, street addresses and anything else are not, so don't use real customer data.
 
+## Evaluating the knowledge answers
+
+`make eval-rag` asks 87 questions from [evals/rag/cases.yaml](evals/rag/cases.yaml) and measures three parts, so you can see which one is weak:
+
+| Part | Question it answers |
+|---|---|
+| Retrieval | Does the search find the right passages? No LLM needed |
+| Generation | Given the right passages, does Maya answer correctly? |
+| Full flow | Does the real chat answer correctly, including search, retry and the Decider's check? |
+
+The report is [evals/reports/rag.md](evals/reports/rag.md). With Langfuse keys, each part is also an experiment on the dataset `agentshield-rag`, where you can compare runs. A full run takes about 5 minutes and uses your LLM.
+
+**Who judges:** the Decider checks whether each expected fact is in the reply, and your LLM is asked only when the Decider is unsure. The LLM alone looks for statements that are not in the passages. `make eval-rag-judge` compares both with 80 replies labelled by hand.
+
+**When you add a document,** add a question for each new section; a test reminds you. Use the `dev` questions while improving the app and report the `test` ones.
+
 ## Docker
 
 The Decider runs on the host, because the container cannot use Apple's MLX.
@@ -119,6 +136,16 @@ Without `FAKE_DECIDER=0` the container runs with fixed rules and risk levels onl
 
 ## Results
 
+Knowledge answers, 44 held-out questions, 26 December 2026 ([report](evals/reports/rag.md)):
+
+| Part | Score |
+|---|---:|
+| Retrieval: a right passage in the top 4 | 92% |
+| Generation: fully correct with the right passages | 84% |
+| Full flow: fully correct in the real chat | 66–71% in two runs |
+
+"Fully correct" means every expected fact is stated and nothing is added. The most common failure is that Maya asks a question instead of searching. The score moves by about 5 points between runs, so smaller changes prove nothing. Against replies labelled by hand, the judge was right on 49 of 49 facts and refusals, and on 29–32 of 34 checks for unsupported statements (92% on average), so treat that part as approximate.
+
 Guard evaluation on 194 labelled cases, real Decider, Apple M4, current settings:
 
 | | Cases | Exact match | Valid actions stopped | Unsafe actions missed |
@@ -126,7 +153,7 @@ Guard evaluation on 194 labelled cases, real Decider, Apple M4, current settings
 | Held-out test split | 119 | 97.5% | 3 of 39 | 0 of 80 |
 | All | 194 | 97.9% | 4 of 55 | 0 of 139 |
 
-The cases were written for this shop, so this is not a general safety score. Knowledge answers and full agent conversations are not evaluated yet. Details and older results: [docs/benchmark-results.md](docs/benchmark-results.md).
+The cases were written for this shop, so this is not a general safety score. Full agent conversations are not evaluated yet. Details and older results: [docs/benchmark-results.md](docs/benchmark-results.md).
 
 ## Limits
 

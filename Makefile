@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup ingest build run dev test lint types unit format decider check-decider check-llm eval eval-live eval-judge calibrate
+.PHONY: help setup ingest build run dev test lint types unit format decider check-decider check-llm eval eval-live eval-judge eval-rag eval-rag-judge calibrate
 
 help:            ## Show these commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -57,6 +57,13 @@ eval-live:       ## Guard eval against the real Decider
 
 eval-judge:      ## Same questions answered by your LLM, for comparison
 	poetry run python -m evals.scripts.run_judge --split all --out evals/reports/shophelp-judge.md
+
+PART ?= all
+eval-rag:        ## Knowledge answers: retrieval, generation, full flow (PART=retrieval is free)
+	poetry run python -m evals.scripts.run_rag --part $(PART)
+
+eval-rag-judge:  ## How often the RAG judge agrees with a person
+	poetry run python -m evals.scripts.check_rag_judge
 
 calibrate:       ## Choose thresholds from the live eval
 	poetry run python -m evals.scripts.calibrate_thresholds --rows evals/reports/shophelp-live.json --write

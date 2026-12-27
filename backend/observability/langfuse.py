@@ -47,6 +47,7 @@ _client: Langfuse | None = None
 def start(
     cfg: Settings,
     *,
+    environment: str = "default",
     exporter: SpanExporter | None = None,
     http: httpx.Client | None = None,
 ) -> bool:
@@ -70,6 +71,7 @@ def start(
         secret_key=cfg.langfuse_secret_key,
         base_url=cfg.langfuse_base_url,
         timeout=5,
+        environment=environment,
         tracer_provider=provider,
         should_export_span=_is_ours,
         mask_otel_spans=_mask_spans,
@@ -112,6 +114,11 @@ def stop() -> None:
 
 def enabled() -> bool:
     return _client is not None
+
+
+def client() -> Langfuse | None:
+    """The SDK client, for the evals (datasets and experiments)."""
+    return _client
 
 
 @contextmanager
@@ -222,7 +229,7 @@ class _MaskStatus(SpanProcessor):
 
     def on_end(self, span: ReadableSpan) -> None:
         if span.status.description:
-            span._status = Status(span.status.status_code, _mask(span.status.description))
+            span._status = Status(span.status.status_code, mask(span.status.description))
 
 
 def _mask_spans(*, params: MaskOtelSpansParams) -> MaskOtelSpansResult:
@@ -230,16 +237,19 @@ def _mask_spans(*, params: MaskOtelSpansParams) -> MaskOtelSpansResult:
 
     patches = {}
     for key, data in params.spans.items():
-        masked = {name: _mask(value) for name, value in data.attributes.items()}
+        masked = {name: mask(value) for name, value in data.attributes.items()}
         changed = {n: v for n, v in masked.items() if v != data.attributes[n]}
         if changed:
             patches[key] = OtelSpanPatch(set_attributes=changed)
     return MaskOtelSpansResult(span_patches=patches)
 
 
-def _mask(value: Any) -> Any:
+def mask(value: Any) -> Any:
+    """Hide email addresses in text, lists and dictionaries."""
     if isinstance(value, str):
         return _EMAIL.sub("[email]", value)
     if isinstance(value, (list, tuple)):
-        return [_mask(v) for v in value]
+        return [mask(v) for v in value]
+    if isinstance(value, dict):
+        return {k: mask(v) for k, v in value.items()}
     return value

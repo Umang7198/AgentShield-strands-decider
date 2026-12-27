@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -104,26 +103,32 @@ class LlmJudgeClient:
             }
             for qid, q in questions.items()
         }
+        content = await self._chat(
+            system=(
+                "You are a yes/no judge for a customer-support agent. "
+                "Reply with JSON only: an object mapping each question id to a "
+                'float p_yes in [0, 1]. Example: {"consent": 0.9, "arg:order_id": 0.1}.'
+            ),
+            user=(f"Conversation / state:\n{state}\n\nQuestions:\n{json.dumps(items, indent=2)}"),
+            max_tokens=1024,
+        )
+        return _parse_answers(content, tuple(questions))
+
+    async def complete(self, system: str, user: str) -> Any:
+        """Any prompt that asks for one JSON object. Retries once if the JSON is broken."""
+        try:
+            return _extract_json(await self._chat(system, user, max_tokens=3000))
+        except DeciderBadResponse:
+            return _extract_json(await self._chat(system, user, max_tokens=3000))
+
+    async def _chat(self, system: str, user: str, max_tokens: int) -> str:
         payload = {
             "model": self._model,
             "temperature": 0,
-            "max_tokens": 256,
+            "max_tokens": max_tokens,
             "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are a yes/no judge for a customer-support agent. "
-                        "Reply with JSON only: an object mapping each question id to a "
-                        'float p_yes in [0, 1]. Example: {"consent": 0.9, "arg:order_id": 0.1}.'
-                    ),
-                },
-                {
-                    "role": "user",
-                    "content": (
-                        f"Conversation / state:\n{state}\n\n"
-                        f"Questions:\n{json.dumps(items, indent=2)}"
-                    ),
-                },
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
             ],
         }
         headers = {
@@ -152,8 +157,7 @@ class LlmJudgeClient:
         self.input_tokens += int(usage.get("prompt_tokens") or 0)
         self.output_tokens += int(usage.get("completion_tokens") or 0)
         self.calls += 1
-        parsed = _parse_answers(str(content), tuple(questions))
-        return parsed
+        return str(content)
 
 
 def _parse_answers(content: str, qids: tuple[str, ...]) -> dict[str, float]:
@@ -174,14 +178,17 @@ def _parse_answers(content: str, qids: tuple[str, ...]) -> dict[str, float]:
 
 
 def _extract_json(content: str) -> Any:
-    text = content.strip()
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-        if match:
-            return json.loads(match.group(0))
-        raise
+    """The last JSON object in the reply. Models add reasoning before it or text after it."""
+    decoder, found, at = json.JSONDecoder(), None, content.find("{")
+    while at != -1:
+        try:
+            found, end = decoder.raw_decode(content, at)
+        except json.JSONDecodeError:
+            end = at + 1
+        at = content.find("{", end)
+    if found is None:
+        raise DeciderBadResponse(f"LLM judge did not return JSON: {content[:160]!r}")
+    return found
 
 
 def _clip(value: float) -> float:
